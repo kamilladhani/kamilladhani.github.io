@@ -32,3 +32,13 @@ test("has archive", () => expect(text()).toContain("Archive"));
 test("no résumé", () => expect(text().toLowerCase()).not.toContain("résumé"));
 test("has viewport meta", () => expect(html()).toContain('<meta name="viewport"'));
 test("contact anchor", () => expect(html()).toContain('id="contact"'));
+test("every card action is a small button, exactly one primary per card", () => {
+  const rows = html().match(/<div class="actions"[^>]*>[\s\S]*?<\/div>/g) ?? [];
+  expect(rows.length).toBe(4);
+  for (const row of rows) {
+    const links = row.match(/<a [^>]*>/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) expect(a).toMatch(/class="btn btn-sm[" ]/);
+    expect(links.filter((a) => a.includes("btn-primary")).length).toBe(1);
+  }
+});

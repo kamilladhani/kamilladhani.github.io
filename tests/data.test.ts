@@ -15,7 +15,7 @@ test("whereland is live on iOS", () => {
 });
 test("App Store links for Flipslap and Whereland", () => {
   expect(featured[0].appStore).toBe("https://apps.apple.com/app/id6838099862");
-  expect(featured[3].appStore).toBe("https://apps.apple.com/app/id6840721476");
+  expect(featured[3].primary.href).toBe("https://apps.apple.com/app/id6840721476");
 });
 test("archive names", () =>
   expect(archive).toEqual(["Quadris", "Snake", "JSketch", "Slots", "Notes", "Odds", "KLTennis", "Retropie", "Cognitive Tennis", "Personal Website 1.0", "Personal Website 2.0"]));

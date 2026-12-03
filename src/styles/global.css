@@ -55,7 +55,13 @@ img { max-width: 100%; height: auto; display: block; }
   background: var(--panel);
 }
 .btn:hover { border-color: var(--line-strong); }
+button.btn { font-family: inherit; cursor: pointer; }
 .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
 .btn-primary:hover { background: #fff; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-sm { font-size: 13px; padding: 7px 12px; border-radius: 8px; gap: 6px; font-weight: 600; }
+/* The resting state of an embedded demo: one line of text and one button. */
+.demo-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.demo-panel p { margin: 0; color: var(--soft); font-size: 14px; }
+.demo-panel .btn-row { gap: 8px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -85,31 +85,28 @@ export default function SlapTrainer() {
 
   if (round === null) {
     return (
-      <div className="st">
-        <p className="st-intro">Cards flip onto the pile. Slap when the top cards make one of these:</p>
-        <Rules />
-        <p className="st-intro st-fine">Same rules engine as the real game.</p>
-        <div className="st-actions st-left">
-          <button type="button" className="st-start" onClick={start}>
-            Play a 30-second round
-          </button>
-          <a href={PLAY_URL}>Play the real game →</a>
-        </div>
+      <div className="demo-panel">
+        <p>Try it here: spot the slaps in a 30-second round.</p>
+        <button type="button" className="btn btn-sm" onClick={start}>
+          Start a round
+        </button>
       </div>
     );
   }
 
   if (round.over) {
     return (
-      <div className="st st-done">
-        <p className="st-final">
+      <div className="demo-panel">
+        <p>
           You scored <b>{round.score}</b>
         </p>
-        <div className="st-actions">
-          <button type="button" className="st-start" onClick={start}>
+        <div className="btn-row">
+          <button type="button" className="btn btn-sm btn-primary" onClick={start}>
             Play again
           </button>
-          <a href={PLAY_URL}>Play the real game →</a>
+          <a className="btn btn-sm" href={PLAY_URL} rel="noopener">
+            Play the real game <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     );

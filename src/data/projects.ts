@@ -30,7 +30,7 @@ export const featured: FeaturedProject[] = [
     stack: ["React Native", "Expo", "Supabase"],
     image: crewcapade,
     imageAlt: "Crewcapade sign-in screen: 'Make plans. Make memories.'",
-    primary: { label: "crewcapade.com", href: "https://crewcapade.com/" },
+    primary: { label: "Visit crewcapade.com", href: "https://crewcapade.com/" },
     layout: "normal",
   },
   {
@@ -42,7 +42,7 @@ export const featured: FeaturedProject[] = [
     stack: ["React", "TypeScript", "Supabase"],
     image: civic,
     imageAlt: "Ismaili Civic Hub sign-in: 'Civic engagement, recorded with care.'",
-    primary: { label: "civic.the.ismaili", href: "https://civic.the.ismaili/" },
+    primary: { label: "Visit civic.the.ismaili", href: "https://civic.the.ismaili/" },
     layout: "normal",
   },
   {
@@ -54,7 +54,7 @@ export const featured: FeaturedProject[] = [
     stack: ["Expo", "TypeScript", "SVG maps"],
     image: whereland,
     imageAlt: "Whereland: 'Learn every country in the world' beside a globe with Chad highlighted",
-    primary: { label: "Try it", href: "#play-whereland" },
+    primary: { label: "App Store", href: "https://apps.apple.com/app/id6840721476" },
     appStore: "https://apps.apple.com/app/id6840721476",
     layout: "wide",
     demo: "whereland",

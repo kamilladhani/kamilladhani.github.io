@@ -120,10 +120,10 @@ export default function FindCountry() {
 
   if (!data || !round) {
     return (
-      <div className="fc">
-        <p className="fc-intro">Find five European countries on the map. Same rules engine and map data as the app.</p>
-        <button type="button" className="fc-start" onClick={start}>
-          Try it
+      <div className="demo-panel">
+        <p>Try it here: find five European countries on the map.</p>
+        <button type="button" className="btn btn-sm" onClick={start}>
+          Start a round
         </button>
       </div>
     );
@@ -140,7 +140,7 @@ export default function FindCountry() {
           <span>
             You found <b>{score}/5</b>
           </span>
-          <button type="button" className="fc-start" onClick={start}>
+          <button type="button" className="btn btn-sm btn-primary" onClick={start}>
             Play again
           </button>
         </div>
