@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { FeaturedProject } from "~/data/types";
+import Icon from "./Icon.astro";
 
 interface Props { project: FeaturedProject }
 const { project: p } = Astro.props;
@@ -20,6 +21,7 @@ const isExternal = (href: string) => href.startsWith("http");
     <div class="actions">
       <a href={p.primary.href} {...(isExternal(p.primary.href) ? { rel: "noopener" } : {})}>{p.primary.label} →</a>
       {p.secondary && <a class="sub" href={p.secondary.href}>{p.secondary.label}</a>}
+      {p.appStore && <a class="store" href={p.appStore} rel="noopener"><Icon name="apple" size={14} />App Store</a>}
     </div>
   </div>
   {Astro.slots.has("default") && <div class="demo"><slot /></div>}
@@ -40,6 +42,7 @@ const isExternal = (href: string) => href.startsWith("http");
   .actions a { font-weight: 600; text-decoration: none; }
   .actions a:hover { text-decoration: underline; }
   .actions a.sub { color: var(--muted); font-weight: 400; }
+  .actions a.store { display: inline-flex; align-items: center; gap: 6px; }
   .demo { padding: 0 22px 22px; }
   .wide .shot { aspect-ratio: 1024 / 500; }
   .wide .shot { background: #0e1a26; }

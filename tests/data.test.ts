@@ -9,7 +9,14 @@ test("links are https or site-relative", () => {
   for (const h of hrefs) expect(h).toMatch(/^(https:\/\/|\/|#)/);
 });
 test("flipslap links to case study", () => expect(featured[0].secondary!.href).toBe("/projects/flipslap/"));
-test("whereland is coming soon", () => expect(featured[3].status).toBe("soon"));
+test("whereland is live on iOS", () => {
+  expect(featured[3].status).toBe("live");
+  expect(featured[3].statusLabel).toBe("Live on iOS");
+});
+test("App Store links for Flipslap and Whereland", () => {
+  expect(featured[0].appStore).toBe("https://apps.apple.com/app/id6838099862");
+  expect(featured[3].appStore).toBe("https://apps.apple.com/app/id6840721476");
+});
 test("archive names", () =>
   expect(archive).toEqual(["Quadris", "Snake", "JSketch", "Slots", "Notes", "Odds", "KLTennis", "Retropie", "Cognitive Tennis", "Personal Website 1.0", "Personal Website 2.0"]));
 test("jobs newest first", () => expect(jobs.map((j) => j.company)).toEqual(["Boosted", "Elemy", "Cayenta"]));

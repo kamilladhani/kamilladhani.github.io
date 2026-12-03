@@ -13,6 +13,8 @@ export interface FeaturedProject {
   imageAlt: string;
   primary: Link;
   secondary?: Link;
+  /** App Store listing; omitted until the app is public there. */
+  appStore?: string;
   layout: "tall" | "normal" | "wide";
   demo?: "flipslap" | "whereland";
 }

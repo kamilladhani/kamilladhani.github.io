@@ -20,6 +20,11 @@ test("featured titles in order", () => {
   expect(idx.every((i) => i >= 0)).toBe(true);
   expect([...idx].sort((a, b) => a - b)).toEqual(idx);
 });
+test("App Store buttons carry the Apple icon", () => {
+  for (const id of ["6838099862", "6840721476"]) {
+    expect(html()).toMatch(new RegExp(`<a[^>]*href="https://apps\\.apple\\.com/app/id${id}"[^>]*>\\s*<svg[^>]*aria-hidden="true"`));
+  }
+});
 test("links civic new home", () => expect(html()).toContain("https://civic.the.ismaili/"));
 test("links LinkedIn", () => expect(html()).toContain("https://www.linkedin.com/in/kamilladhani/"));
 test("links Flipslap case study", () => expect(html()).toContain("/projects/flipslap/"));

@@ -28,3 +28,4 @@ test("no page links to a private project repo", () => {
   const privateRepos = ["ers-remix", "country-guessing-game", "crewquest", "pickleball-tournament", "EventScheduler", "video-creater"];
   for (const f of distHtmlFiles()) for (const r of privateRepos) expect(readFileSync(f, "utf8"), f).not.toContain(`github.com/kamilladhani/${r}`);
 });
+test("case study links the App Store", () => expect(readDist("projects/flipslap/index.html")).toContain("https://apps.apple.com/app/id6838099862"));
