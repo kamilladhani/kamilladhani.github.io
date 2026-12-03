@@ -55,7 +55,7 @@ img { max-width: 100%; height: auto; display: block; }
   background: var(--panel);
 }
 .btn:hover { border-color: var(--line-strong); }
-button.btn { font-family: inherit; cursor: pointer; }
+button.btn { font-family: inherit; line-height: inherit; cursor: pointer; }
 .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
 .btn-primary:hover { background: #fff; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -65,3 +65,10 @@ button.btn { font-family: inherit; cursor: pointer; }
 .demo-panel p { margin: 0; color: var(--soft); font-size: 14px; }
 .demo-panel .btn-row { gap: 8px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Phones: buttons in a row stretch to fill it, so wrapped rows keep flush edges instead of a ragged last line. */
+@media (max-width: 600px) {
+  .btn-row > .btn, .actions > .btn { flex: 1 1 auto; justify-content: center; }
+  .demo-panel { flex-direction: column; align-items: stretch; }
+  .demo-panel > .btn { justify-content: center; }
+}
