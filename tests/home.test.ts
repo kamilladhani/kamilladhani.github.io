@@ -20,6 +20,11 @@ test("featured titles in order", () => {
   expect(idx.every((i) => i >= 0)).toBe(true);
   expect([...idx].sort((a, b) => a - b)).toEqual(idx);
 });
+test("App Store buttons carry the Apple icon", () => {
+  for (const id of ["6838099862", "6840721476"]) {
+    expect(html()).toMatch(new RegExp(`<a[^>]*href="https://apps\\.apple\\.com/app/id${id}"[^>]*>\\s*<svg[^>]*aria-hidden="true"`));
+  }
+});
 test("links civic new home", () => expect(html()).toContain("https://civic.the.ismaili/"));
 test("links LinkedIn", () => expect(html()).toContain("https://www.linkedin.com/in/kamilladhani/"));
 test("links Flipslap case study", () => expect(html()).toContain("/projects/flipslap/"));
@@ -27,3 +32,13 @@ test("has archive", () => expect(text()).toContain("Archive"));
 test("no résumé", () => expect(text().toLowerCase()).not.toContain("résumé"));
 test("has viewport meta", () => expect(html()).toContain('<meta name="viewport"'));
 test("contact anchor", () => expect(html()).toContain('id="contact"'));
+test("every card action is a small button, exactly one primary per card", () => {
+  const rows = html().match(/<div class="actions"[^>]*>[\s\S]*?<\/div>/g) ?? [];
+  expect(rows.length).toBe(4);
+  for (const row of rows) {
+    const links = row.match(/<a [^>]*>/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) expect(a).toMatch(/class="btn btn-sm[" ]/);
+    expect(links.filter((a) => a.includes("btn-primary")).length).toBe(1);
+  }
+});
