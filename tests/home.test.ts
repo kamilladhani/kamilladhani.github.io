@@ -5,8 +5,14 @@ const html = () => readDist("index.html");
 const text = () => html().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("hero headline", () => {
-  expect(text()).toContain("I build products");
-  expect(text()).toContain("actually use.");
+  expect(text()).toContain("I build software that brings people together.");
+  expect(text()).toContain("help communities organize and friends play together");
+  expect(text()).not.toContain("actually use");
+});
+test("LinkedIn and GitHub buttons carry icons", () => {
+  const btns = html().match(/<a[^>]*class="btn[^"]*"[^>]*href="https:\/\/(www\.linkedin|github)\.com[^>]*>[\s\S]*?<\/a>/g) ?? [];
+  expect(btns.length).toBe(4);
+  for (const b of btns) expect(b).toMatch(/<svg[^>]*aria-hidden="true"/);
 });
 test("featured titles in order", () => {
   const t = text();

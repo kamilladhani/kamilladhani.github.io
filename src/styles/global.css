@@ -28,7 +28,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
 @media (max-width: 600px) { .wrap { padding: 0 16px; } }
-.section { padding: 40px 0; scroll-margin-top: 16px; }
+.section { padding-block: 40px; scroll-margin-top: 16px; }
 .eyebrow {
   font-size: 13px;
   letter-spacing: 1.6px;
@@ -43,7 +43,9 @@ img { max-width: 100%; height: auto; display: block; }
 .eyebrow a { text-transform: none; letter-spacing: 0; font-weight: 400; text-decoration: none; }
 .eyebrow a:hover { color: var(--text); }
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   padding: 11px 18px;
   border-radius: 10px;

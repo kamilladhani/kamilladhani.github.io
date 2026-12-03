@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { Card, Rank, Suit } from "~/vendor/flipslap-engine";
-import { flip, newRound, slap, type RoundState } from "~/demos/flipslap/slapRound";
+import { rulesFromPreset } from "~/vendor/flipslap-engine";
+import { SLAP_RULES, flip, newRound, slap, stop, type RoundState } from "~/demos/flipslap/slapRound";
 
 let nextId = 1000;
 const c = (rank: Rank, suit: Suit = "S"): Card => ({ id: nextId++, kind: "standard", rank, suit });
@@ -58,4 +59,16 @@ test("roundEndsWhenDeckEmpty", () => {
   const s = flip(state({ pile: [c("2")], deck: [] }));
   expect(s.over).toBe(true);
   expect(slap(s)).toBe(s);
+});
+
+test("stopEndsTheRoundKeepingTheScore", () => {
+  const s = stop(state({ score: 4 }));
+  expect(s.over).toBe(true);
+  expect(s.score).toBe(4);
+  expect(flip(s)).toBe(s);
+});
+
+test("slapRulesLegendMatchesClassicRules", () => {
+  const on = Object.entries(rulesFromPreset("classic").slaps).filter(([, enabled]) => enabled).map(([p]) => p);
+  expect(SLAP_RULES.map((r) => r.pattern).sort()).toEqual(on.sort());
 });

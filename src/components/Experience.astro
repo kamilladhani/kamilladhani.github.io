@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { earlierJobs, jobs } from "~/data/experience";
 import { site } from "~/data/site";
+import Icon from "./Icon.astro";
 ---
 <section class="wrap section" id="experience" aria-labelledby="xp-title">
   <h2 class="eyebrow" id="xp-title">Experience <a href={site.linkedin}>Full history on LinkedIn →</a></h2>
@@ -14,7 +15,7 @@ import { site } from "~/data/site";
       </li>
     ))}
     <li class="row">
-      <span class="logo" aria-hidden="true">·</span>
+      <span class="logo" aria-hidden="true"><Icon name="briefcase" size={20} /></span>
       <div><b>Earlier</b><span>{earlierJobs}</span></div>
       <small>2015 – 2016</small>
     </li>
