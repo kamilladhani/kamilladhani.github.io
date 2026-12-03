@@ -2,6 +2,7 @@
 import { featured } from "~/data/projects";
 import ProjectCard from "./ProjectCard.astro";
 import SlapTrainer from "~/demos/flipslap/SlapTrainer";
+import FindCountry from "~/demos/whereland/FindCountry";
 ---
 <section class="wrap section" id="projects" aria-labelledby="projects-title">
   <h2 class="eyebrow" id="projects-title">Featured projects <span>2026</span></h2>
@@ -9,6 +10,7 @@ import SlapTrainer from "~/demos/flipslap/SlapTrainer";
     {featured.map((p) => (
       <ProjectCard project={p}>
         {p.demo === "flipslap" && <SlapTrainer client:visible />}
+        {p.demo === "whereland" && <FindCountry client:visible />}
       </ProjectCard>
     ))}
   </div>
