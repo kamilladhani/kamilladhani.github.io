@@ -1,0 +1,24 @@
+---
+import { site } from "~/data/site";
+---
+<header class="wrap hero">
+  <p class="now"><span class="dot" aria-hidden="true"></span>{site.role}</p>
+  <h1>I build products<br /> people <em>actually use.</em></h1>
+  <p class="lede">
+    I'm {site.name}, a Waterloo Computer Science grad and full-stack developer. On the side I ship games and community
+    apps to web, iOS and Android from a single codebase.
+  </p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href={site.linkedin}>LinkedIn</a>
+    <a class="btn" href={site.github}>GitHub</a>
+  </div>
+</header>
+<style>
+  .hero { padding-top: 72px; padding-bottom: 56px; }
+  .now { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; margin: 0 0 26px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(124, 240, 196, 0.15); }
+  h1 { font-size: clamp(40px, 8vw, 68px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 22px; }
+  em { font-style: normal; color: var(--accent); }
+  .lede { font-size: clamp(17px, 2.2vw, 20px); line-height: 1.55; color: var(--soft); max-width: 640px; margin: 0 0 32px; }
+  @media (max-width: 600px) { .hero { padding-top: 40px; } }
+</style>

@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+import { earlierJobs, jobs } from "~/data/experience";
+import { site } from "~/data/site";
+---
+<section class="wrap section" id="experience" aria-labelledby="xp-title">
+  <h2 class="eyebrow" id="xp-title">Experience <a href={site.linkedin}>Full history on LinkedIn →</a></h2>
+  <ul class="rows">
+    {jobs.map((j) => (
+      <li class="row">
+        {j.logo ? <Image class="logo" src={j.logo} alt="" width={44} height={44} /> : <span class="logo" aria-hidden="true" />}
+        <div><b>{j.company}</b><span>{j.title}: {j.summary}</span></div>
+        <small>{j.dates}</small>
+      </li>
+    ))}
+    <li class="row">
+      <span class="logo" aria-hidden="true">·</span>
+      <div><b>Earlier</b><span>{earlierJobs}</span></div>
+      <small>2015 – 2016</small>
+    </li>
+  </ul>
+</section>
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+  .logo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #222634; display: flex; align-items: center; justify-content: center; color: var(--soft); }
+  b { display: block; font-size: 16px; }
+  span { color: var(--muted); font-size: 14px; }
+  small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+</style>

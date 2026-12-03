@@ -1,0 +1,15 @@
+.fc { max-width: 680px; margin: 0 auto; border-radius: 14px; border: 1px solid #243246; background: #0f1724; padding: 14px; color: #e8eaf0; font-size: 15px; }
+.fc-intro { margin: 0 0 12px; color: #b8c4d6; }
+.fc-start { font: inherit; font-weight: 700; border: 0; border-radius: 10px; cursor: pointer; background: #f26b1d; color: #fff; padding: 9px 16px; }
+.fc-start:focus-visible { outline: 3px solid #7cf0c4; outline-offset: 3px; }
+.fc-hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; margin-bottom: 10px; }
+.fc-progress { color: #8b90a0; font-size: 13px; }
+.fc-map { display: block; width: 100%; height: auto; background: #12283d; border-radius: 10px; cursor: crosshair; touch-action: manipulation; user-select: none; }
+.fc-land { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; transition: fill 120ms; }
+.fc-inert { fill: #6e7f93; stroke: #12283d; stroke-width: 0.6; }
+.fc-marker { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; }
+.fc-right { fill: #3ccf91; }
+.fc-wrong { fill: #f26b1d; }
+.fc-credit { margin: 8px 0 0; font-size: 11px; color: #8b90a0; }
+.fc-note { color: #b8c4d6; }
+@media (prefers-reduced-motion: reduce) { .fc-land { transition: none; } }

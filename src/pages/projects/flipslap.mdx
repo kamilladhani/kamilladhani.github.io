@@ -1,0 +1,94 @@
+---
+layout: ~/layouts/CaseStudy.astro
+title: "Flipslap — How it's built"
+description: "How Flipslap, a real-time multiplayer Egyptian Rat Slap game for web, iOS and Android, keeps slaps fair: one deterministic rules engine and an authoritative game server."
+eyebrow: "How it's built"
+lede: "A real-time, multiplayer Egyptian Rat Slap card game for web, iOS and Android. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
+---
+import SlapTrainer from "~/demos/flipslap/SlapTrainer";
+
+<div class="btn-row">
+  <a class="btn btn-primary" href="https://flipslap-web.litara-app.workers.dev/">Play Flipslap →</a>
+</div>
+
+## What it is
+
+Players take turns flipping cards onto a shared pile. When the pile shows a pattern, such as a
+**double** (two sevens in a row), a **sandwich** (seven, anything, seven) or a **run** (five, six,
+seven), everyone races to slap it. The first hand wins the pile. A wrong slap burns a card. Face
+cards start a challenge that the next player must answer.
+
+You can play online with friends in a private room, take on bots in Practice, pass one device around
+in Party mode (2–4 players, works offline), or learn the rules in a five-step tutorial.
+
+## Try the core mechanic
+
+This trainer runs the same rules engine as the real game, in your browser. It plays only the
+"spot the pattern" part. The real game adds opponents, challenges and burns.
+
+<div class="demo-frame">
+  <SlapTrainer client:visible />
+</div>
+
+## The hard part: whose slap was first?
+
+On one table, the fastest hand is obvious. Online, a slap from a phone on Wi-Fi can arrive after a
+slower slap from a laptop on fibre. If the server simply took slaps in arrival order, the network,
+not the player, would decide who wins.
+
+So **a slap counts from the moment of the tap, not when it arrives**, within limits that make
+faking it pointless:
+
+| Step | What happens |
+| --- | --- |
+| Clock sync | The server pings each client at connect and every 10 s, and keeps the clock offset from the fastest round trip. |
+| Tap time | A slap carries its client tap time, converted to server time and clamped to at most **150 ms** before it arrived. |
+| Ordering | Slaps wait **80 ms**, then apply in tap-time order, so nearly-simultaneous slaps from different networks are sorted fairly. |
+| Grace | For **750 ms** after a pile is won, a late, invalid tap costs nothing, so a hand already in motion isn't punished. |
+| Lockout | A bad slap locks that player out for **500 ms**, which makes spamming the slap button a losing strategy. |
+
+The 150 ms cap evens out ordinary mobile and Wi-Fi latency, but it's too small to win piles by
+claiming a tap you didn't make. The 80 ms hold is long enough for competing slaps to arrive and short
+enough that nobody notices.
+
+## Architecture
+
+<div class="diagram">
+```
+engine  ──►  protocol  ──►  client  ──►  web (Next.js)   ─┐
+   │            │                     └►  mobile (Expo)  ─┤ WebSocket
+   └────────────┴──────────────►  server (rooms, bots) ◄──┘
+                                         │
+                                      Postgres
+```
+</div>
+
+The game is split into TypeScript packages in one pnpm workspace:
+
+- **engine:** the rules as a pure, deterministic reducer. The same seed and the same actions always
+  produce the same game. It has no I/O, no clocks and no unseeded randomness. The server, the bots
+  and both apps all use it, so there is exactly one implementation of the rules.
+- **protocol:** every message between the apps and the server, with validation and shared timing
+  constants.
+- **server:** the authority. It deals, holds every hand, judges every slap and sends each player a
+  *public view* with only counts and face-up cards. A test checks that no message ever contains a
+  hand.
+- **client:** a framework-free connection and state reducer shared by the web and mobile apps.
+- **web and mobile:** Next.js and Expo screens on top of the client package. Neither contains game
+  rules.
+
+Everything a client sends is validated and rate-limited before the server looks at it. Server code
+never reads the wall clock directly. Time goes through a `Clock`, so tests can drive whole games,
+timers and bots with a manual clock.
+
+## Where it runs
+
+The web app is a static build on **Cloudflare Workers**. The game server is a single **Render**
+process, since rooms and matchmaking live in its memory, with match history in **Neon** Postgres.
+Locally, the server uses an embedded Postgres, so `pnpm dev` needs nothing else installed. Browser
+end-to-end tests build both apps and play real games against fresh servers.
+
+## What's next
+
+The iOS and Android apps are built from the same codebase and are working through store preparation.
+In the meantime, [play the web version now](https://flipslap-web.litara-app.workers.dev/).
