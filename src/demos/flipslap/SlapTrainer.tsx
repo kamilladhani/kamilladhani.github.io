@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Card, SlapPattern } from "~/vendor/flipslap-engine";
-import { FLIP_MS, ROUND_MS, flip, newRound, slap, type RoundState } from "./slapRound";
+import { FLIP_MS, ROUND_MS, SLAP_RULES, flip, newRound, slap, stop, type RoundState } from "./slapRound";
 import "./slapTrainer.css";
 
 const PLAY_URL = "https://flipslap-web.litara-app.workers.dev/";
@@ -32,6 +32,18 @@ function CardFace({ card }: { card: Card }) {
       <span>{card.rank}</span>
       <span className="st-suit">{suit.glyph}</span>
     </div>
+  );
+}
+
+function Rules() {
+  return (
+    <ul className="st-rules" aria-label="Slap when you see">
+      {SLAP_RULES.map((r) => (
+        <li key={r.pattern}>
+          <b>{r.label}</b> {r.example}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -74,13 +86,15 @@ export default function SlapTrainer() {
   if (round === null) {
     return (
       <div className="st">
-        <p className="st-intro">
-          Cards flip onto the pile. Slap when you see a <b>Double</b> (7 7), <b>Sandwich</b> (7 x 7), <b>Run</b> (5 6 7),{" "}
-          <b>Divorce</b> (K x Q) or <b>Sandwich 10</b> (3 x 7). Same rules engine as the real game.
-        </p>
-        <button type="button" className="st-start" onClick={start}>
-          Play a 30-second round
-        </button>
+        <p className="st-intro">Cards flip onto the pile. Slap when the top cards make one of these:</p>
+        <Rules />
+        <p className="st-intro st-fine">Same rules engine as the real game.</p>
+        <div className="st-actions st-left">
+          <button type="button" className="st-start" onClick={start}>
+            Play a 30-second round
+          </button>
+          <a href={PLAY_URL}>Play the real game →</a>
+        </div>
       </div>
     );
   }
@@ -107,7 +121,12 @@ export default function SlapTrainer() {
     <div className="st">
       <div className="st-hud">
         <span>Score {round.score}</span>
-        <span>{Math.ceil(timeLeft / 1000)}s</span>
+        <span className="st-hud-right">
+          {Math.ceil(timeLeft / 1000)}s
+          <button type="button" className="st-stop" onClick={() => setRound((r) => (r ? stop(r) : r))}>
+            Stop
+          </button>
+        </span>
       </div>
       <div className="st-pile" aria-live="off">
         {top.map((card) => (
@@ -134,6 +153,7 @@ export default function SlapTrainer() {
       >
         SLAP
       </button>
+      <Rules />
     </div>
   );
 }

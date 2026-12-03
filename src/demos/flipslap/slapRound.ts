@@ -5,6 +5,15 @@ export const ROUND_MS = 30_000;
 
 const CLASSIC = rulesFromPreset("classic").slaps;
 
+/** The Classic table's slaps, with an example of each, for the legend shown while playing. */
+export const SLAP_RULES: readonly { pattern: SlapPattern; label: string; example: string }[] = [
+  { pattern: "double", label: "Double", example: "7 7" },
+  { pattern: "sandwich", label: "Sandwich", example: "7 x 7" },
+  { pattern: "run", label: "Run", example: "5 6 7" },
+  { pattern: "divorce", label: "Divorce", example: "K x Q" },
+  { pattern: "sandwichTen", label: "Sandwich 10", example: "3 x 7" },
+];
+
 export type SlapResult = { kind: "hit"; pattern: SlapPattern } | { kind: "miss" } | { kind: "bad" };
 
 export interface RoundState {
@@ -50,4 +59,9 @@ export function slap(s: RoundState): RoundState {
   if (!pattern) return { ...s, score: Math.max(0, s.score - 1), streak: 0, lastResult: { kind: "bad" } };
   const streak = s.streak + 1;
   return { ...s, pile: [], score: s.score + 1 + (streak >= 3 ? 1 : 0), streak, lastResult: { kind: "hit", pattern } };
+}
+
+/** Ends the round early; the score stands. */
+export function stop(s: RoundState): RoundState {
+  return s.over ? s : { ...s, over: true };
 }
