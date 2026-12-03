@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { createProjection } from "~/vendor/whereland-engine";
-import { answer, newFindRound, type DemoData } from "~/demos/whereland/findRound";
+import { answer, isTapGesture, markerDotRadius, newFindRound, type DemoData } from "~/demos/whereland/findRound";
 
 const data: DemoData = JSON.parse(readFileSync("public/demos/whereland-europe.json", "utf8"));
 const country = (id: string) => data.countries.countries.find((c) => c.id === id)!;
@@ -44,3 +44,28 @@ test("roundEndsAfterFiveAnswers", () => {
   expect(r.over).toBe(true);
   expect(answer(r, [0, 0])).toBe(r);
 });
+
+test("dragIsNotATap", () => {
+  expect(isTapGesture([100, 100], [130, 100])).toBe(false);
+  expect(isTapGesture([100, 100], [103, 102])).toBe(true);
+});
+
+const lux = () => {
+  const ring = data.shapes.LUX![0]!;
+  const xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2 === 1);
+  return { x1: Math.max(...xs), cy: (Math.min(...ys) + Math.max(...ys)) / 2 };
+};
+
+test("nearMissOnTinyCountryCounts", () => {
+  const { x1, cy } = lux();
+  const r = answer(withTarget("LUX"), [x1 + 3, cy], 8);
+  expect(r.answers[0]!.correct).toBe(true);
+});
+
+test("farMissOnTinyCountryIsWrong", () => {
+  const { x1, cy } = lux();
+  const r = answer(withTarget("LUX"), [x1 + 30, cy], 8);
+  expect(r.answers[0]!.correct).toBe(false);
+});
+
+test("markerDotRadiusIsFiveScreenPixels", () => expect(markerDotRadius(2.5)).toBe(12.5));

@@ -22,6 +22,7 @@ jobs:
       - uses: withastro/action@v6
         with:
           node-version: 22
+          build-cmd: npm test && npm run test:dist
           package-manager: npm
 
   deploy:
