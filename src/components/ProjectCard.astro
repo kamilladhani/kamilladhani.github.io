@@ -9,9 +9,9 @@ const isExternal = (href: string) => href.startsWith("http");
 <article class={`card ${p.layout}`} id={p.demo ? `play-${p.demo}` : undefined}>
   <div class="shot">
     <Image src={p.image} alt={p.imageAlt} widths={[640, 960, 1280]} sizes="(max-width: 760px) 100vw, 640px" />
-    <span class={`status ${p.status}`}>{p.status === "live" ? "● " : "◐ "}{p.statusLabel}</span>
   </div>
   <div class="body">
+    <span class={`status ${p.status}`}>{p.status === "live" ? "● " : "◐ "}{p.statusLabel}</span>
     <h3>{p.title}</h3>
     <p>{p.blurb}</p>
     <ul class="chips" aria-label="Built with">
@@ -29,7 +29,7 @@ const isExternal = (href: string) => href.startsWith("http");
   .card:hover { border-color: var(--line-strong); }
   .shot { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--line); overflow: hidden; background: #1b1f2a; }
   .shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-  .status { position: absolute; top: 14px; left: 14px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(13, 15, 20, 0.85); color: var(--accent); }
+  .status { display: inline-block; margin: 0 0 10px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid currentColor; color: var(--accent); }
   .status.soon { color: var(--soon); }
   .body { padding: 20px 22px 22px; }
   h3 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.4px; }
@@ -42,9 +42,13 @@ const isExternal = (href: string) => href.startsWith("http");
   .actions a.sub { color: var(--muted); font-weight: 400; }
   .demo { padding: 0 22px 22px; }
   .wide .shot { aspect-ratio: 1024 / 500; }
-  .wide .shot :global(img) { object-position: center; }
+  .wide .shot { background: #0e1a26; }
+  .wide .shot :global(img) { object-fit: contain; object-position: left center; }
   @media (min-width: 761px) {
     .tall { grid-row: span 2; }
+    /* The tall card's screenshot grows to fill the row height, showing more of the page instead of empty space. */
+    .tall .shot { flex: 1 1 auto; aspect-ratio: auto; min-height: 320px; }
+    .tall .shot :global(img) { position: absolute; inset: 0; }
     .wide { grid-column: span 2; display: grid; grid-template-columns: 52% 1fr; }
     .wide .shot { aspect-ratio: 1024 / 500; border-bottom: 0; border-right: 1px solid var(--line); }
     .wide .body { align-self: center; }

@@ -1,13 +1,14 @@
 ---
 import { site } from "~/data/site";
+import Icon from "./Icon.astro";
 const year = new Date().getFullYear();
 ---
 <footer class="wrap footer" id="contact">
   <h2>Let's talk.</h2>
   <p>The quickest way to reach me is a message on LinkedIn.</p>
   <div class="btn-row">
-    <a class="btn btn-primary" href={site.linkedin}>Message me on LinkedIn</a>
-    <a class="btn" href={site.github}>GitHub</a>
+    <a class="btn btn-primary" href={site.linkedin}><Icon name="linkedin" />Message me on LinkedIn</a>
+    <a class="btn" href={site.github}><Icon name="github" />GitHub</a>
   </div>
   <p class="fine">© {year} {site.name}</p>
 </footer>

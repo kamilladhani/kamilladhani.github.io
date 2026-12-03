@@ -1,16 +1,17 @@
 ---
 import { site } from "~/data/site";
+import Icon from "./Icon.astro";
 ---
 <header class="wrap hero">
   <p class="now"><span class="dot" aria-hidden="true"></span>{site.role}</p>
-  <h1>I build products<br /> people <em>actually use.</em></h1>
+  <h1>I like building things<br class="wide-only" /> and <em>shipping them.</em></h1>
   <p class="lede">
     I'm {site.name}, a Waterloo Computer Science grad and full-stack developer. On the side I ship games and community
     apps to web, iOS and Android from a single codebase.
   </p>
   <div class="btn-row">
-    <a class="btn btn-primary" href={site.linkedin}>LinkedIn</a>
-    <a class="btn" href={site.github}>GitHub</a>
+    <a class="btn btn-primary" href={site.linkedin}><Icon name="linkedin" />LinkedIn</a>
+    <a class="btn" href={site.github}><Icon name="github" />GitHub</a>
   </div>
 </header>
 <style>
@@ -20,5 +21,5 @@ import { site } from "~/data/site";
   h1 { font-size: clamp(40px, 8vw, 68px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 22px; }
   em { font-style: normal; color: var(--accent); }
   .lede { font-size: clamp(17px, 2.2vw, 20px); line-height: 1.55; color: var(--soft); max-width: 640px; margin: 0 0 32px; }
-  @media (max-width: 600px) { .hero { padding-top: 40px; } }
+  @media (max-width: 600px) { .hero { padding-top: 40px; } .wide-only { display: none; } }
 </style>
