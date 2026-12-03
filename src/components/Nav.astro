@@ -1,0 +1,23 @@
+---
+---
+<nav class="wrap nav" aria-label="Main">
+  <a class="logo" href="/">kamil<span>.</span></a>
+  <div class="links">
+    <a href="/#projects">Projects</a>
+    <a href="/#experience">Experience</a>
+    <a class="cta" href="/#contact">Get in touch</a>
+  </div>
+</nav>
+<style>
+  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; padding-bottom: 26px; font-size: 14px; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .links { display: flex; align-items: center; gap: 24px; }
+  .links a { color: var(--muted); text-decoration: none; }
+  .links a:hover { color: var(--text); }
+  .links a.cta { color: var(--bg); background: var(--accent); padding: 8px 14px; border-radius: 99px; font-weight: 600; }
+  @media (max-width: 520px) {
+    .links { gap: 14px; }
+    .links a:not(.cta) { display: none; }
+  }
+</style>

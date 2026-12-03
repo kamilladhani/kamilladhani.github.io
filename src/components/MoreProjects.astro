@@ -1,0 +1,36 @@
+---
+import { archive, more } from "~/data/projects";
+---
+<section class="wrap section" aria-labelledby="more-title">
+  <h2 class="eyebrow" id="more-title">More things I've made</h2>
+  <ul class="rows">
+    {more.map((p) => (
+      <li class="row">
+        <b>{p.href ? <a href={p.href} rel="noopener">{p.title} ↗</a> : p.title}</b>
+        <span>{p.blurb}</span>
+        <small>{p.meta}</small>
+      </li>
+    ))}
+  </ul>
+  <details>
+    <summary>Archive: university &amp; early projects (2014–2018)</summary>
+    <p>{archive.join(" · ")}</p>
+  </details>
+</section>
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 220px 1fr 200px; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  b { font-size: 16px; }
+  b a { text-decoration: none; }
+  b a:hover { text-decoration: underline; }
+  span { color: var(--soft); font-size: 15px; }
+  small { color: var(--muted); font-size: 13px; text-align: right; }
+  details { margin-top: 16px; color: var(--muted); font-size: 14px; }
+  summary { cursor: pointer; }
+  details p { margin: 10px 0 0; }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    small { text-align: left; }
+  }
+</style>

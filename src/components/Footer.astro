@@ -1,0 +1,19 @@
+---
+import { site } from "~/data/site";
+const year = new Date().getFullYear();
+---
+<footer class="wrap footer" id="contact">
+  <h2>Let's talk.</h2>
+  <p>The quickest way to reach me is a message on LinkedIn.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href={site.linkedin}>Message me on LinkedIn</a>
+    <a class="btn" href={site.github}>GitHub</a>
+  </div>
+  <p class="fine">© {year} {site.name}</p>
+</footer>
+<style>
+  .footer { padding-top: 72px; padding-bottom: 56px; border-top: 1px solid var(--line); margin-top: 40px; scroll-margin-top: 16px; }
+  h2 { font-size: 40px; letter-spacing: -1.2px; margin: 0 0 8px; }
+  p { color: var(--soft); margin: 0 0 20px; }
+  .fine { margin: 48px 0 0; color: var(--muted); font-size: 13px; }
+</style>
