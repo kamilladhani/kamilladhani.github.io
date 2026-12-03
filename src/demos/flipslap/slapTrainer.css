@@ -1,0 +1,65 @@
+.st {
+  --st-bg: #0b1f1a;
+  --st-felt: #0f4a3c;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, var(--st-felt), var(--st-bg));
+  border: 1px solid #1f5c4c;
+  padding: 18px;
+  color: #e8eaf0;
+  font-size: 15px;
+}
+.st-intro { margin: 0 0 14px; color: #c9d6d0; line-height: 1.5; }
+.st-start, .st-slap {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.st-start { background: #7cf0c4; color: #0d0f14; padding: 10px 16px; }
+.st-hud { display: flex; justify-content: space-between; font-weight: 600; color: #c9d6d0; }
+.st-pile { display: flex; justify-content: center; min-height: 118px; margin: 14px 0 6px; }
+.st-card {
+  width: 70px;
+  height: 100px;
+  border-radius: 10px;
+  background: #fbfaf5;
+  color: #14161c;
+  margin-left: -16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 22px;
+  animation: st-in 160ms ease-out;
+}
+.st-card:first-child { margin-left: 0; }
+.st-red { color: #d0312d; }
+.st-suit { font-size: 26px; line-height: 1; }
+.st-result { text-align: center; min-height: 1.5em; margin: 4px 0 12px; font-weight: 700; }
+.st-hit { color: #7cf0c4; }
+.st-miss, .st-bad { color: #ffb4a8; }
+.st-slap {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  font-size: 20px;
+  letter-spacing: 2px;
+  background: #ff5d3a;
+  color: #fff;
+  box-shadow: 0 4px 0 #b53a20;
+  touch-action: manipulation;
+}
+.st-slap:active { transform: translateY(2px); box-shadow: 0 2px 0 #b53a20; }
+.st-start:focus-visible, .st-slap:focus-visible, .st a:focus-visible { outline: 3px solid #7cf0c4; outline-offset: 3px; }
+.st-done { text-align: center; }
+.st-final { font-size: 20px; margin: 4px 0 14px; }
+.st-actions { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.st a { color: #e8eaf0; font-weight: 600; }
+@keyframes st-in { from { transform: translateY(-12px) rotate(-4deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-card { animation: none; }
+  .st-slap:active { transform: none; }
+}
