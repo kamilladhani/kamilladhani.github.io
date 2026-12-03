@@ -5,7 +5,8 @@ const html = () => readDist("index.html");
 const text = () => html().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("hero headline", () => {
-  expect(text()).toContain("I build software that makes life a little easier.");
+  expect(text()).toContain("I build software that brings people together.");
+  expect(text()).toContain("help communities organize and friends play together");
   expect(text()).not.toContain("actually use");
 });
 test("LinkedIn and GitHub buttons carry icons", () => {
