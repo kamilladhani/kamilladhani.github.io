@@ -108,7 +108,7 @@ test("jobs newest first", () => expect(jobs.map(j=>j.company)).toEqual(["Boosted
 ### Task 3: Vendor the two game engines
 
 **Files:**
-- Create: `scripts/sync-engines.mjs`, `src/vendor/flipslap-engine/` (copy of `ers-remix/packages/engine/src/*.ts`), `src/vendor/whereland-engine/` (copy of `country-guessing-game/packages/engine/src/*.ts`), each with `SOURCE.md`; `tests/vendor.test.ts`
+- Create: `scripts/sync-engines.mjs`, `src/vendor/flipslap-engine/` and `src/vendor/whereland-engine/` (minified `index.js` + `.d.ts` built from the private repos — never their `.ts` source), each with `SOURCE.md`; `tests/vendor.test.ts`
 
 **Interfaces:**
 - Produces: `import { findSlap, makeDeck, shuffle, mulberry32, rulesFromPreset, type Card, type SlapPattern } from "~/vendor/flipslap-engine"` and `import { createCountryIndex, createTapIndex, judgeTap, getCountry, type CountriesFile, type ShapesFile, type Point } from "~/vendor/whereland-engine"`. Add `"~/*": ["src/*"]` path alias.

@@ -6,7 +6,7 @@ test("case study page exists with live link", () => {
   const html = readDist("projects/flipslap/index.html");
   expect(html).toContain("How it's built");
   expect(html).toContain("https://flipslap-web.litara-app.workers.dev/");
-  expect(html).toContain("https://github.com/kamilladhani/ers-remix");
+  expect(html).not.toContain("github.com/kamilladhani/ers-remix");
 });
 test("404 page exists", () => expect(existsSync("dist/404.html")).toBe(true));
 test("sitemap exists", () => expect(existsSync("dist/sitemap-index.xml")).toBe(true));
@@ -22,4 +22,9 @@ test("every page has title, description, og:title and viewport", () => {
     expect(html, f).toContain('property="og:title"');
     expect(html, f).toContain('name="viewport"');
   }
+});
+
+test("no page links to a private project repo", () => {
+  const privateRepos = ["ers-remix", "country-guessing-game", "crewquest", "pickleball-tournament", "EventScheduler", "video-creater"];
+  for (const f of distHtmlFiles()) for (const r of privateRepos) expect(readFileSync(f, "utf8"), f).not.toContain(`github.com/kamilladhani/${r}`);
 });

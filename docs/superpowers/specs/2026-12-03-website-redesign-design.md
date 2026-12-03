@@ -130,10 +130,9 @@ playable demo and a link to play the full game.
 
 ## Calls Claude made (Kamil can override)
 
-- **Engine sharing:** vendor a copy of each game's engine into this repo (e.g.
-  `src/vendor/flipslap-engine/`) with a small sync script and a note recording the source commit,
-  rather than a git submodule or npm publish. Reason: both source repos are separate, one engine is
-  dependency-free, and the site should build without access to other repos.
+- **Engine sharing:** `scripts/sync-engines.mjs` builds each private engine into
+  `src/vendor/<engine>/` as a minified ES module plus `.d.ts` types and a `SOURCE.md` recording the
+  source commit. Reason: the site must build in CI without access to the private repos.
 - **Whereland data:** ship a trimmed/simplified shape set for the demo and lazy-load it only when
   the demo starts.
 - **Deploy:** GitHub Actions workflow (`withastro/action` + `actions/deploy-pages`) on push to
@@ -143,13 +142,16 @@ playable demo and a link to play the full game.
 
 ## Facts settled during review
 
-- **Source repos are public** (`ers-remix`, `country-guessing-game`, `crewquest`,
-  `kamukazu-apps`), so vendoring the engines into this public repo publishes nothing new. Whereland
+- **Source repos are private** (`ers-remix`, `country-guessing-game`, `crewquest`,
+  `pickleball-tournament`, `EventScheduler`, `video-creater`); only `kamukazu-apps` and this site repo
+  are public. (An earlier check wrongly said public; it had used saved git credentials.) Kamil chose
+  to keep them private, so this repo ships only a **minified bundle and comment-free type
+  declarations** of each engine — never their TypeScript source — and no page links to those repos. Whereland
   shapes are Natural Earth (public domain) and country data is mledoze/countries (ODbL 1.0); credit
   both on the demo.
 - **Flipslap hosting:** web on Cloudflare Workers (`https://flipslap-web.litara-app.workers.dev/`),
   game server on Render, database on Neon. Case study may describe engine, protocol, server and
-  deploy — all public in the repo.
+  deploy at the level of its README and docs (Kamil's own project; no source code or links to the private repo).
 - **Live URLs:** Crewcapade `https://crewcapade.com/`; Civic Hub `https://civic.the.ismaili/`;
   Pickleball demo `https://pickleball-tournament-naig.pages.dev/`. EventScheduler and Video Creator
   have no public deployment — no link (Claude's call), or a GitHub link if Kamil wants.
