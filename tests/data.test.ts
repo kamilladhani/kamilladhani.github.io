@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { archive, featured, more } from "~/data/projects";
 import { jobs } from "~/data/experience";
 
-test("featured order", () => expect(featured.map((p) => p.slug)).toEqual(["flipslap", "crewcapade", "civic", "whereland"]));
+test("featured order", () => expect(featured.map((p) => p.slug)).toEqual(["flipslap", "crewcapade", "civic", "whereland", "litara"]));
 test("civic links to new home", () => expect(featured.find((p) => p.slug === "civic")!.primary.href).toBe("https://civic.the.ismaili/"));
 test("links are https or site-relative", () => {
   const hrefs = [...featured.flatMap((p) => [p.primary.href, p.secondary?.href]), ...more.map((p) => p.href)].filter(Boolean);
@@ -20,3 +20,10 @@ test("App Store links for Flipslap and Whereland", () => {
 test("archive names", () =>
   expect(archive).toEqual(["Quadris", "Snake", "JSketch", "Slots", "Notes", "Odds", "KLTennis", "Retropie", "Cognitive Tennis", "Personal Website 1.0", "Personal Website 2.0"]));
 test("jobs newest first", () => expect(jobs.map((j) => j.company)).toEqual(["Boosted", "Elemy", "Cayenta"]));
+
+test("Litara links to the live web and iOS releases", () => {
+  const card = featured.find((p) => p.slug === "litara")!;
+  expect(card.statusLabel).toBe("Live on web & iOS");
+  expect(card.primary.href).toBe("https://www.litara.app/");
+  expect(card.appStore).toBe("https://apps.apple.com/app/id6788576490");
+});

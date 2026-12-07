@@ -16,7 +16,7 @@ test("LinkedIn and GitHub buttons carry icons", () => {
 });
 test("featured titles in order", () => {
   const t = text();
-  const idx = ["Flipslap", "Crewcapade", "Ismaili Civic Hub", "Whereland"].map((s) => t.indexOf(s));
+  const idx = ["Flipslap", "Crewcapade", "Ismaili Civic Hub", "Whereland", "Litara"].map((s) => t.indexOf(s));
   expect(idx.every((i) => i >= 0)).toBe(true);
   expect([...idx].sort((a, b) => a - b)).toEqual(idx);
 });
@@ -34,7 +34,7 @@ test("has viewport meta", () => expect(html()).toContain('<meta name="viewport"'
 test("contact anchor", () => expect(html()).toContain('id="contact"'));
 test("every card action is a small button, exactly one primary per card", () => {
   const rows = html().match(/<div class="actions"[^>]*>[\s\S]*?<\/div>/g) ?? [];
-  expect(rows.length).toBe(4);
+  expect(rows.length).toBe(5);
   for (const row of rows) {
     const links = row.match(/<a [^>]*>/g) ?? [];
     expect(links.length).toBeGreaterThan(0);

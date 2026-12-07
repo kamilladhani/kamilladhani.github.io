@@ -3,6 +3,7 @@ import flipslap from "~/assets/projects/flipslap.png";
 import crewcapade from "~/assets/projects/crewcapade.png";
 import civic from "~/assets/projects/civic.png";
 import whereland from "~/assets/projects/whereland.png";
+import litara from "~/assets/projects/litara.png";
 
 export const featured: FeaturedProject[] = [
   {
@@ -58,6 +59,19 @@ export const featured: FeaturedProject[] = [
     appStore: "https://apps.apple.com/app/id6840721476",
     layout: "wide",
     demo: "whereland",
+  },
+  {
+    slug: "litara",
+    title: "Litara",
+    blurb: "Track your reading, decorate your Reading Nook, and pick your next book together with your club.",
+    status: "live",
+    statusLabel: "Live on web & iOS",
+    stack: ["React", "Expo", "Supabase"],
+    image: litara,
+    imageAlt: "Litara’s book-and-flame icon over library shelves",
+    primary: { label: "Open Litara", href: "https://www.litara.app/" },
+    appStore: "https://apps.apple.com/app/id6788576490",
+    layout: "wide",
   },
 ];
 
