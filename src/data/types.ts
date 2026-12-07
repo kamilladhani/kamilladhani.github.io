@@ -3,7 +3,7 @@ import type { ImageMetadata } from "astro";
 export type Status = "live" | "soon";
 export interface Link { label: string; href: string }
 export interface FeaturedProject {
-  slug: "flipslap" | "crewcapade" | "civic" | "whereland";
+  slug: "flipslap" | "crewcapade" | "civic" | "litara" | "whereland";
   title: string;
   blurb: string;
   status: Status;
