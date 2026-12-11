@@ -4,8 +4,8 @@
   --line: #262a36;
   --line-strong: #3a4050;
   --text: #e8eaf0;
-  --muted: #8b90a0;
-  --soft: #a3a8b8;
+  --muted: #9ca4b8;
+  --soft: #b0b6c7;
   --accent: #7cf0c4;
   --soon: #ffc27a;
   --radius: 18px;
@@ -37,6 +37,7 @@ img { max-width: 100%; height: auto; display: block; }
   font-weight: 600;
   margin: 0 0 18px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
 }
@@ -45,6 +46,7 @@ img { max-width: 100%; height: auto; display: block; }
 .btn {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 8px;
   font-size: 14px;
   padding: 11px 18px;
@@ -60,15 +62,18 @@ button.btn { font-family: inherit; line-height: inherit; cursor: pointer; }
 .btn-primary:hover { background: #fff; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-sm { font-size: 13px; padding: 7px 12px; border-radius: 8px; gap: 6px; font-weight: 600; }
-/* The resting state of an embedded demo: one line of text and one button. */
-.demo-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.demo-panel p { margin: 0; color: var(--soft); font-size: 14px; }
-.demo-panel .btn-row { gap: 8px; }
+.btn-link { padding: 0; gap: 6px; border: 0; background: none; font-weight: 600; }
+.btn-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.btn-start { justify-content: center; color: var(--bg); background: var(--accent); padding: 10px 20px; font-weight: 650; border: 0; }
+.btn-start:hover { background: #fff; }
+.btn-start::before { content: ""; border-block: 6px solid transparent; border-left: 10px solid currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  a, button { transition: color 160ms, background-color 160ms, border-color 160ms, transform 160ms; }
+  .btn:active, .cta:active { transform: translateY(1px); }
+}
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Phones: buttons in a row stretch to fill it, so wrapped rows keep flush edges instead of a ragged last line. */
 @media (max-width: 600px) {
-  .btn-row > .btn, .actions > .btn { flex: 1 1 auto; justify-content: center; }
-  .demo-panel { flex-direction: column; align-items: stretch; }
-  .demo-panel > .btn { justify-content: center; }
+  .btn-row > .btn { flex: 1 1 auto; justify-content: center; }
 }

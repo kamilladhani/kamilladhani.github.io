@@ -13,7 +13,7 @@ test("sections keep the .wrap side padding", () => {
   const css = distCss();
   expect(css).not.toMatch(/\.section\{[^}]*padding:\s*40px 0[;}]/);
 });
-test("on phones, buttons stretch to fill their row", () => {
+test("on phones, grouped buttons stretch to fill their row", () => {
   // The minifier writes "(max-width: 600px)" as "(width<=600px)" and "flex: 1 1 auto" as "flex:auto".
-  expect(distCss()).toMatch(/@media \((?:max-width:\s*|width<=)600px\)\s*\{[^@]*\.actions\s*>\s*\.btn[^{]*\{[^}]*flex:\s*(?:1 1 )?auto/);
+  expect(distCss()).toMatch(/@media \((?:max-width:\s*|width<=)600px\)\s*\{[^@]*\.btn-row\s*>\s*\.btn[^{]*\{[^}]*flex:\s*(?:1 1 )?auto/);
 });

@@ -24,6 +24,12 @@ const SUIT: Record<string, { glyph: string; red: boolean }> = {
   C: { glyph: "♣", red: false },
 };
 
+const SAMPLE: Card[] = [
+  { id: 1, kind: "standard", rank: "7", suit: "S" },
+  { id: 2, kind: "standard", rank: "K", suit: "D" },
+  { id: 3, kind: "standard", rank: "7", suit: "H" },
+];
+
 function CardFace({ card }: { card: Card }) {
   if (card.kind === "joker") return <div className="st-card">🃏</div>;
   const suit = SUIT[card.suit]!;
@@ -58,6 +64,7 @@ export default function SlapTrainer() {
   const [round, setRound] = useState<RoundState | null>(null);
   const [timeLeft, setTimeLeft] = useState(ROUND_MS);
   const slapButton = useRef<HTMLButtonElement>(null);
+  const replay = useRef<HTMLButtonElement>(null);
   const playing = round !== null && !round.over;
 
   const start = () => {
@@ -66,8 +73,13 @@ export default function SlapTrainer() {
   };
 
   useEffect(() => {
-    if (!playing) return;
-    slapButton.current?.focus();
+    if (!playing) {
+      // A timer can expire after the visitor has tabbed into another project.
+      if (document.activeElement === document.body) replay.current?.focus({ preventScroll: true });
+      return;
+    }
+    slapButton.current?.focus({ preventScroll: true });
+    slapButton.current?.parentElement?.scrollIntoView({ block: "nearest" });
     const startedAt = Date.now();
     const flipper = setInterval(() => setRound((r) => (r ? flip(r) : r)), FLIP_MS);
     const ticker = setInterval(() => {
@@ -83,30 +95,22 @@ export default function SlapTrainer() {
 
   const doSlap = useCallback(() => setRound((r) => (r ? slap(r) : r)), []);
 
-  if (round === null) {
+  if (!round || round.over) {
     return (
-      <div className="demo-panel">
-        <p>Try it here: spot the slaps in a 30-second round.</p>
-        <button type="button" className="btn btn-sm" onClick={start}>
-          Start a round
-        </button>
-      </div>
-    );
-  }
-
-  if (round.over) {
-    return (
-      <div className="demo-panel">
-        <p>
-          You scored <b>{round.score}</b>
-        </p>
+      <div className="st st-preview">
+        <div className="st-pile" aria-hidden="true">
+          {SAMPLE.map((card) => <CardFace key={card.id} card={card} />)}
+        </div>
+        <div role="status">
+          {round ? <>You scored <b>{round.score}</b></> : "Try it here: spot the slaps in a 30-second round."}
+        </div>
         <div className="btn-row">
-          <button type="button" className="btn btn-sm btn-primary" onClick={start}>
-            Play again
+          <button ref={round ? replay : undefined} type="button" className="btn btn-start" onClick={start}>
+            {round ? "Play again" : "Start a round"}
           </button>
-          <a className="btn btn-sm" href={PLAY_URL} rel="noopener">
+          {round && <a className="btn btn-link" href={PLAY_URL}>
             Play the real game <span aria-hidden="true">↗</span>
-          </a>
+          </a>}
         </div>
       </div>
     );

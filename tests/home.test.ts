@@ -23,7 +23,7 @@ test("LinkedIn and GitHub buttons carry icons", () => {
 });
 test("featured titles in order", () => {
   const t = text();
-  const idx = ["Flipslap", "Crewcapade", "Ismaili Civic Hub", "Whereland", "Litara"].map((s) => t.indexOf(s));
+  const idx = ["Flipslap", "Whereland", "Litara", "Crewcapade", "Ismaili Civic Hub"].map((s) => t.indexOf(s));
   expect(idx.every((i) => i >= 0)).toBe(true);
   expect([...idx].sort((a, b) => a - b)).toEqual(idx);
 });
@@ -39,13 +39,26 @@ test("has archive", () => expect(text()).toContain("Archive"));
 test("no résumé", () => expect(text().toLowerCase()).not.toContain("résumé"));
 test("has viewport meta", () => expect(html()).toContain('<meta name="viewport"'));
 test("contact anchor", () => expect(html()).toContain('id="contact"'));
-test("every card action is a small button, exactly one primary per card", () => {
-  const rows = html().match(/<div class="actions"[^>]*>[\s\S]*?<\/div>/g) ?? [];
-  expect(rows.length).toBe(5);
-  for (const row of rows) {
-    const links = row.match(/<a [^>]*>/g) ?? [];
-    expect(links.length).toBeGreaterThan(0);
-    for (const a of links) expect(a).toMatch(/class="btn btn-sm[" ]/);
-    expect(links.filter((a) => a.includes("btn-primary")).length).toBe(1);
+test("Projects is the first hero link and Experience stays in the navigation", () => {
+  const hero = html().match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+  expect(hero?.match(/<a [^>]*>/)?.[0]).toMatch(/class="btn btn-primary" href="#projects"/);
+  expect(html().match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0]).toContain('href="/#experience"');
+});
+
+test("only playable cards render a demo, before their external actions", () => {
+  const cards = html().match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  expect(cards).toHaveLength(5);
+  const demos = cards.filter(card => card.includes('class="demo"'));
+  expect(demos).toHaveLength(2);
+  for (const [index, slug] of ["flipslap", "whereland"].entries()) {
+    expect(demos[index]).toContain(`id="play-${slug}"`);
+    expect(demos[index]).toMatch(/<button[^>]*>Start a round<\/button>[\s\S]*class="actions"/);
+  }
+  for (const card of cards) {
+    expect(card).toMatch(/class="actions"[^>]*><a [^>]*href=/);
+    if (!demos.includes(card)) {
+      expect(card).toContain('<img');
+      expect(card).not.toMatch(/sign-in|Start a round/i);
+    }
   }
 });

@@ -6,11 +6,16 @@ eyebrow: "How it's built"
 lede: "A real-time, multiplayer Egyptian Rat Slap card game for web, iOS and Android. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
 ---
 import SlapTrainer from "~/demos/flipslap/SlapTrainer";
+import FlipslapArchitecture from "~/components/FlipslapArchitecture.astro";
 import Icon from "~/components/Icon.astro";
+import { featured } from "~/data/projects";
+
+export const project = featured.find(p => p.slug === "flipslap");
 
 <div class="btn-row">
-  <a class="btn btn-primary" href="https://flipslap-web.litara-app.workers.dev/">Play Flipslap →</a>
-  <a class="btn" href="https://apps.apple.com/app/id6838099862"><Icon name="apple" />App Store</a>
+  <a class="btn btn-primary" href={project.primary.href}>Play Flipslap →</a>
+  <a class="btn" href={project.appStore}><Icon name="apple" />App Store</a>
+  <span class="release">{project.statusLabel}</span>
 </div>
 
 ## What it is
@@ -55,15 +60,7 @@ enough that nobody notices.
 
 ## Architecture
 
-<div class="diagram">
-```
-engine  ──►  protocol  ──►  client  ──►  web (Next.js)   ─┐
-   │            │                     └►  mobile (Expo)  ─┤ WebSocket
-   └────────────┴──────────────►  server (rooms, bots) ◄──┘
-                                         │
-                                      Postgres
-```
-</div>
+<FlipslapArchitecture />
 
 The game is split into TypeScript packages in one pnpm workspace:
 
@@ -89,8 +86,3 @@ The web app is a static build on **Cloudflare Workers**. The game server is a si
 process, since rooms and matchmaking live in its memory, with match history in **Neon** Postgres.
 Locally, the server uses an embedded Postgres, so `pnpm dev` needs nothing else installed. Browser
 end-to-end tests build both apps and play real games against fresh servers.
-
-## What's next
-
-The iOS and Android apps are built from the same codebase and are working through store preparation.
-In the meantime, [play the web version now](https://flipslap-web.litara-app.workers.dev/).

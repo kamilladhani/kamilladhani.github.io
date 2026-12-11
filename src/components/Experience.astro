@@ -28,4 +28,11 @@ import Icon from "./Icon.astro";
   b { display: block; font-size: 16px; }
   span { color: var(--muted); font-size: 14px; }
   small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 36px 1fr auto; align-items: start; gap: 4px 12px; }
+    .logo { grid-row: span 2; width: 36px; height: 36px; }
+    .row div { display: contents; }
+    .row div span { grid-area: 2 / 2 / 3 / -1; }
+    small { align-self: center; }
+  }
 </style>

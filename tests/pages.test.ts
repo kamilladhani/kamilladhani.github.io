@@ -29,3 +29,15 @@ test("no page links to a private project repo", () => {
   for (const f of distHtmlFiles()) for (const r of privateRepos) expect(readFileSync(f, "utf8"), f).not.toContain(`github.com/kamilladhani/${r}`);
 });
 test("case study links the App Store", () => expect(readDist("projects/flipslap/index.html")).toContain("https://apps.apple.com/app/id6838099862"));
+
+test("Flipslap shows the current release and responsive architecture", () => {
+  const html = readDist("projects/flipslap/index.html");
+  expect(html).toContain("Live on web &amp; iOS");
+  expect(html).not.toContain("store preparation");
+  expect(html).toContain('href="/#projects"');
+  const diagram = html.match(/<figure\b[\s\S]*?<\/figure>/)?.[0];
+  for (const name of ["web (Next.js)", "mobile (Expo)", "client", "protocol", "WebSocket", "server (rooms, bots)", "Postgres", "engine"]) {
+    expect(diagram).toContain(name);
+  }
+  expect(html).not.toContain("<pre");
+});

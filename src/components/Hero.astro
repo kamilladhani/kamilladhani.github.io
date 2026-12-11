@@ -12,35 +12,51 @@ import Icon from "./Icon.astro";
     width={220}
     height={220}
     widths={[88, 176, 220, 440]}
-    sizes="(max-width: 760px) 88px, (max-width: 1100px) 20vw, 220px"
+    sizes="(max-width: 760px) 80px, (max-width: 1120px) 19vw, 210px"
     loading="eager"
   />
-  <div class="intro">
-    <p class="now"><span class="dot" aria-hidden="true"></span>{site.role}</p>
-    <h1>I build software that<br class="wide-only" /> <em>brings people together.</em></h1>
-    <p class="lede">
-      I'm {site.name}, a Waterloo Computer Science grad and full-stack developer. I build apps that help communities
-      organize and friends play together.
-    </p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href={site.linkedin}><Icon name="linkedin" />LinkedIn</a>
-      <a class="btn" href={site.github}><Icon name="github" />GitHub</a>
-    </div>
+  <p class="now">{site.role}</p>
+  <h1>I build software that <em>brings people together.</em></h1>
+  <p class="lede">
+    I'm {site.name}, a Waterloo Computer Science grad and full-stack developer. I build apps that help communities
+    organize and friends play together.
+  </p>
+  <div class="links">
+    <a class="btn btn-primary" href="#projects">Projects <span aria-hidden="true">↓</span></a>
+    <a class="btn btn-link" href={site.linkedin}><Icon name="linkedin" />LinkedIn</a>
+    <a class="btn btn-link" href={site.github}><Icon name="github" />GitHub</a>
   </div>
 </header>
 <style>
-  .hero { display: flex; flex-direction: row-reverse; align-items: center; gap: 32px; padding-top: 72px; padding-bottom: 56px; }
-  .portrait { flex: none; width: min(20vw, 220px); border-radius: 50%; box-shadow: 0 0 0 1px #ffffff14; }
-  .intro { flex: 1; }
-  .now { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; margin: 0 0 26px; }
-  .dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(124, 240, 196, 0.15); }
-  h1 { font-size: min(6.1vw, 68px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 22px; }
-  em { font-style: normal; color: var(--accent); }
-  .lede { font-size: clamp(17px, 2.2vw, 20px); line-height: 1.55; color: var(--soft); max-width: 640px; margin: 0 0 32px; }
-  @media (max-width: 760px) {
-    .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 40px; }
-    .portrait { width: 88px; }
-    h1 { font-size: max(40px, 8vw); }
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 20%;
+    column-gap: 4%;
+    align-items: center;
+    padding-block: 32px 44px;
   }
-  @media (max-width: 600px) { .wide-only { display: none; } }
+  .portrait { width: 100%; grid-area: 1 / 2 / 5 / 3; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff14; }
+  .now { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--soft); margin: 0; }
+  .now::before { content: ""; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 4px #7cf0c41a; }
+  h1 { font-size: min(5.7vw, 66px); line-height: 1.055; letter-spacing: -0.04em; font-weight: 800; margin: 18px 0 15px; }
+  em { display: block; font-style: normal; color: var(--accent); }
+  .lede { font-size: clamp(16px, 1.8vw, 19px); color: var(--soft); max-width: 60ch; text-wrap: pretty; margin: 0; }
+  .links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 22px; }
+  .btn-primary span { font-size: 18px; line-height: 1; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait { transition: transform 220ms ease, box-shadow 220ms ease; }
+    .portrait:hover { transform: scale(1.035); box-shadow: 0 0 0 4px #7cf0c438, 0 10px 28px #0003; }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: clamp(56px, 18vw, 80px) 1fr; column-gap: 16px; padding-block: 14px 26px; }
+    .portrait { grid-area: 1 / 1; }
+    .now { line-height: 1.4; text-wrap: balance; }
+    .now::before { display: none; }
+    h1, .lede, .links { grid-column: 1 / -1; }
+    h1 { font-size: clamp(29px, 9.2vw, 52px); margin: 19px 0 12px; }
+    .lede { font-size: 15px; }
+    .links { gap: 6px clamp(12px, 4vw, 22px); margin-top: 16px; }
+    .btn { font-size: 13px; gap: 6px; }
+    .btn-primary { padding-inline: 12px; }
+  }
 </style>

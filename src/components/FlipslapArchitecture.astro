@@ -1,0 +1,46 @@
+<figure aria-labelledby="architecture-title">
+  <figcaption id="architecture-title" class="visually-hidden">Architecture</figcaption>
+  <div class="platforms">
+    <span>web (Next.js)</span>
+    <span>mobile (Expo)</span>
+  </div>
+  <div class="connector" aria-hidden="true">↕</div>
+  <span>client</span>
+  <div class="connector">protocol <b aria-hidden="true">↕</b> WebSocket</div>
+  <span>server (rooms, bots)</span>
+  <div class="connector" aria-hidden="true">↕</div>
+  <span>Postgres</span>
+  <div class="engine"><strong>engine</strong> → client + server</div>
+</figure>
+<style>
+  figure {
+    margin: 20px 0;
+    padding: clamp(16px, 4vw, 28px);
+    display: grid;
+    justify-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-align: center;
+    font-size: 15px;
+  }
+  .platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+  span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    background: #222e3a;
+    padding: 12px 6px;
+    border-radius: 9px;
+    font-weight: 600;
+  }
+  figure > span { width: min(100%, 240px); }
+  .connector { color: var(--accent); display: flex; align-items: center; gap: 12px; min-height: 36px; }
+  .connector[aria-hidden], b { font-size: 20px; font-weight: 500; }
+  .engine { width: 100%; border-top: 1px solid var(--line-strong); margin-top: 20px; padding-top: 16px; }
+  .engine strong { color: var(--accent); }
+  @media (max-width: 420px) {
+    figure { font-size: 13px; }
+    .platforms { gap: 8px; }
+  }
+</style>
