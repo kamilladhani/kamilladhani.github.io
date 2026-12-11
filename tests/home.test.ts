@@ -9,6 +9,13 @@ test("hero headline", () => {
   expect(text()).toContain("help communities organize and friends play together");
   expect(text()).not.toContain("actually use");
 });
+test("hero serves the portrait locally at responsive sizes", () => {
+  const hero = html().match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+  const portrait = hero?.match(/<img\b[^>]*alt="Kamil Ladhani"[^>]*>/)?.[0];
+  expect(portrait).toContain('src="/_astro/');
+  expect(portrait).toMatch(/srcset="[^"]* 88w[^"]* 440w/);
+  expect(portrait).toContain('loading="eager"');
+});
 test("LinkedIn and GitHub buttons carry icons", () => {
   const btns = html().match(/<a[^>]*class="btn[^"]*"[^>]*href="https:\/\/(www\.linkedin|github)\.com[^>]*>[\s\S]*?<\/a>/g) ?? [];
   expect(btns.length).toBe(4);
