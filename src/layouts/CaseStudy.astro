@@ -25,13 +25,17 @@ const { frontmatter: fm } = Astro.props;
   h1 { font-size: clamp(36px, 7vw, 56px); letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 16px; }
   .lede { font-size: 20px; color: var(--soft); margin: 0 0 32px; }
   .prose :global(h2) { font-size: 26px; letter-spacing: -0.4px; margin: 48px 0 12px; }
-  .prose :global(p), .prose :global(li) { color: var(--soft); font-size: 17px; }
+  .prose > :global(p:not(.lede, .eyebrow)), .prose > :global(ul > li) { color: var(--soft); font-size: 17px; }
   .prose :global(strong) { color: var(--text); }
   .prose :global(a:not(.btn)) { color: var(--accent); }
   .prose :global(code) { font-size: 0.9em; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
   .prose :global(table) { width: 100%; border-collapse: collapse; font-size: 15px; margin: 16px 0; }
   .prose :global(th), .prose :global(td) { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); color: var(--soft); vertical-align: top; }
   .prose :global(th) { color: var(--text); }
-  .prose :global(.demo-frame) { margin: 24px 0; }
-  .prose :global(.diagram) { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; overflow-x: auto; }
+  .prose :global(.demo-frame) { margin: 24px 0; border-radius: var(--radius); overflow: hidden; }
+  .prose :global(.release) { font-size: 14px; color: var(--accent); align-self: center; margin-inline: 6px; }
+  @media (max-width: 600px) {
+    .prose { padding-top: 28px; }
+    .prose :global(.release) { order: -1; flex-basis: 100%; margin: 0; }
+  }
 </style>

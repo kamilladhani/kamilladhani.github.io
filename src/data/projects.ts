@@ -1,8 +1,6 @@
 import type { FeaturedProject, MinorProject } from "./types";
-import flipslap from "~/assets/projects/flipslap.png";
 import crewcapade from "~/assets/projects/crewcapade.png";
 import civic from "~/assets/projects/civic.png";
-import whereland from "~/assets/projects/whereland.png";
 import litara from "~/assets/projects/litara.png";
 
 export const featured: FeaturedProject[] = [
@@ -10,41 +8,13 @@ export const featured: FeaturedProject[] = [
     slug: "flipslap",
     title: "Flipslap",
     blurb:
-      "Real-time multiplayer Egyptian Rat Slap. Play friends online, practise against bots, or pass one device around. One deterministic rules engine drives the server, the bots, and the web and native apps.",
+      "Real-time multiplayer Egyptian Rat Slap. Play friends online, practise against bots, or pass one device around.",
     status: "live",
     statusLabel: "Live on web & iOS",
     stack: ["TypeScript", "WebSockets", "Expo", "Postgres"],
-    image: flipslap,
-    imageAlt: "Flipslap home screen: 'Flip. Spot it. Slap it.' beside a pile of cards on a green table",
     primary: { label: "Play now", href: "https://flipslap-web.litara-app.workers.dev/" },
     secondary: { label: "How it's built", href: "/projects/flipslap/" },
     appStore: "https://apps.apple.com/app/id6838099862",
-    layout: "tall",
-    demo: "flipslap",
-  },
-  {
-    slug: "crewcapade",
-    title: "Crewcapade",
-    blurb: "Turn everyday adventures into team challenges with your friends. Collect points, chase the top spot.",
-    status: "live",
-    statusLabel: "Live",
-    stack: ["React Native", "Expo", "Supabase"],
-    image: crewcapade,
-    imageAlt: "Crewcapade sign-in screen: 'Make plans. Make memories.'",
-    primary: { label: "Visit crewcapade.com", href: "https://crewcapade.com/" },
-    layout: "normal",
-  },
-  {
-    slug: "civic",
-    title: "Ismaili Civic Hub",
-    blurb: "A trusted record of a global community's civic events, initiatives, partnerships and impact.",
-    status: "live",
-    statusLabel: "Live",
-    stack: ["React", "TypeScript", "Supabase"],
-    image: civic,
-    imageAlt: "Ismaili Civic Hub sign-in: 'Civic engagement, recorded with care.'",
-    primary: { label: "Visit civic.the.ismaili", href: "https://civic.the.ismaili/" },
-    layout: "normal",
   },
   {
     slug: "whereland",
@@ -53,12 +23,8 @@ export const featured: FeaturedProject[] = [
     status: "live",
     statusLabel: "Live on iOS",
     stack: ["Expo", "TypeScript", "SVG maps"],
-    image: whereland,
-    imageAlt: "Whereland: 'Learn every country in the world' beside a globe with Chad highlighted",
     primary: { label: "App Store", href: "https://apps.apple.com/app/id6840721476" },
     appStore: "https://apps.apple.com/app/id6840721476",
-    layout: "wide",
-    demo: "whereland",
   },
   {
     slug: "litara",
@@ -68,10 +34,31 @@ export const featured: FeaturedProject[] = [
     statusLabel: "Live on web & iOS",
     stack: ["React", "Expo", "Supabase"],
     image: litara,
-    imageAlt: "Litara’s book-and-flame icon over library shelves",
+    imageAlt: "Pip in the Reading Nook",
     primary: { label: "Open Litara", href: "https://www.litara.app/" },
     appStore: "https://apps.apple.com/app/id6788576490",
-    layout: "wide",
+  },
+  {
+    slug: "crewcapade",
+    title: "Crewcapade",
+    blurb: "Turn everyday adventures into team challenges with your friends. Collect points, chase the top spot.",
+    status: "live",
+    statusLabel: "Live",
+    stack: ["React Native", "Expo", "Supabase"],
+    image: crewcapade,
+    imageAlt: "Season scores and the Five-song story challenge",
+    primary: { label: "Visit crewcapade.com", href: "https://crewcapade.com/" },
+  },
+  {
+    slug: "civic",
+    title: "Ismaili Civic Hub",
+    blurb: "A trusted record of a global community's civic events, initiatives, partnerships and impact.",
+    status: "live",
+    statusLabel: "Live",
+    stack: ["React", "TypeScript", "Supabase"],
+    image: civic,
+    imageAlt: "Synthetic Winter Campaign dashboard with events, volunteers, hours and people served",
+    primary: { label: "Visit civic.the.ismaili", href: "https://civic.the.ismaili/" },
   },
 ];
 

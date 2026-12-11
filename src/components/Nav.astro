@@ -1,23 +1,29 @@
 ---
+const home = Astro.url.pathname === "/";
 ---
 <nav class="wrap nav" aria-label="Main">
   <a class="logo" href="/">kamil<span>.</span></a>
-  <div class="links">
-    <a href="/#projects">Projects</a>
-    <a href="/#experience">Experience</a>
-    <a class="cta" href="/#contact">Get in touch</a>
-  </div>
+  {!home && <a href="/#projects">Projects</a>}
+  <a href="/#experience">Experience</a>
+  <a class="cta" href="/#contact">Get in touch</a>
 </nav>
 <style>
-  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; padding-bottom: 26px; font-size: 14px; }
-  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; text-decoration: none; }
+  .nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: 18px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 550; color: var(--soft); text-decoration: none; }
+  a:hover { color: var(--text); }
+  .logo { margin-right: auto; color: var(--text); font-weight: 800; font-size: 20px; letter-spacing: -0.7px; }
   .logo span { color: var(--accent); }
-  .links { display: flex; align-items: center; gap: 24px; }
-  .links a { color: var(--muted); text-decoration: none; }
-  .links a:hover { color: var(--text); }
-  .links a.cta { color: var(--bg); background: var(--accent); padding: 8px 14px; border-radius: 99px; font-weight: 600; }
+  .cta { color: var(--bg); background: var(--accent); padding: 0 16px; border-radius: 99px; font-weight: 650; }
+  .cta:hover { color: var(--bg); background: #fff; }
   @media (max-width: 520px) {
-    .links { gap: 14px; }
-    .links a:not(.cta) { display: none; }
+    .nav { gap: clamp(8px, 3vw, 15px); padding-block: 12px; }
+    a { font-size: 13px; }
+    .logo { font-size: 18px; }
+    .cta { padding-inline: 11px; }
+  }
+  @media (max-width: 359px) {
+    .nav { gap: 8px; }
+    a { font-size: 12px; }
+    .cta { padding-inline: 8px; }
   }
 </style>

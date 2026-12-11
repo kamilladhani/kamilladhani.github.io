@@ -1,12 +1,44 @@
-.fc { border-radius: 14px; border: 1px solid #243246; background: #0f1724; padding: 14px; color: #e8eaf0; font-size: 15px; }
+.fc-preview {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  isolation: isolate;
+  min-height: 210px;
+  padding: 20px 45% 20px clamp(16px, 3vw, 32px);
+  background: #0e1a26;
+}
+/* Frame just the globe from the existing store graphic. */
+.fc-preview::before {
+  content: "";
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(38%, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("../../assets/projects/whereland.png") right center / auto 120% no-repeat;
+  box-shadow: inset -8px -12px 24px #19568426, 0 8px 36px #4787aa26;
+  z-index: -1;
+}
+.fc-preview p { color: #d6e2ee; font-size: 14px; margin: 0; text-wrap: balance; }
+.fc { background: #0f1724; padding: 14px; color: #e8eaf0; font-size: 15px; }
 .fc-hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; margin-bottom: 10px; }
 .fc-progress { color: #8b90a0; font-size: 13px; }
-.fc-map { display: block; width: 100%; max-width: 680px; margin: 0 auto; height: auto; background: #12283d; border-radius: 10px; cursor: crosshair; touch-action: manipulation; user-select: none; }
+.fc-map { display: block; width: 100%; max-width: min(520px, 70svh); margin: 0 auto; height: auto; background: #12283d; border-radius: 10px; cursor: crosshair; touch-action: manipulation; user-select: none; }
 .fc-land { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; transition: fill 120ms; }
 .fc-inert { fill: #6e7f93; stroke: #12283d; stroke-width: 0.6; }
 .fc-marker { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; }
 .fc-right { fill: #3ccf91; }
 .fc-wrong { fill: #f26b1d; }
 .fc-credit { margin: 8px 0 0; font-size: 11px; color: #8b90a0; }
-.fc-note { color: #b8c4d6; }
+.fc-note { margin: 0; color: #b8c4d6; }
+@media (max-width: 760px) {
+  .fc-preview { min-height: 180px; }
+  .fc-preview::before { max-width: 150px; }
+  .fc-preview .btn { font-size: 13px; padding-inline: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { .fc-land { transition: none; } }

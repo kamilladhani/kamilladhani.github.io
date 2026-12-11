@@ -88,6 +88,12 @@ export default function FindCountry() {
   const [round, setRound] = useState<FindRound | null>(null);
   const [feedback, setFeedback] = useState<Record<string, "right" | "wrong"> | null>(null);
   const [error, setError] = useState(false);
+  const game = useRef<HTMLDivElement>(null);
+  const playing = !!round && !round.over;
+
+  useEffect(() => {
+    if (playing) game.current?.scrollIntoView({ block: "nearest" });
+  }, [playing]);
 
   const start = async () => {
     try {
@@ -120,9 +126,9 @@ export default function FindCountry() {
 
   if (!data || !round) {
     return (
-      <div className="demo-panel">
+      <div className="fc-preview">
         <p>Try it here: find five European countries on the map.</p>
-        <button type="button" className="btn btn-sm" onClick={start}>
+        <button type="button" className="btn btn-start" onClick={start}>
           Start a round
         </button>
       </div>
@@ -134,7 +140,7 @@ export default function FindCountry() {
   const last = round.answers[round.answers.length - 1];
 
   return (
-    <div className="fc">
+    <div className="fc" ref={game}>
       {round.over ? (
         <div className="fc-hud">
           <span>

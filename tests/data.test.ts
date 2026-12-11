@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { archive, featured, more } from "~/data/projects";
 import { jobs } from "~/data/experience";
 
-test("featured order", () => expect(featured.map((p) => p.slug)).toEqual(["flipslap", "crewcapade", "civic", "whereland", "litara"]));
+test("featured order", () => expect(featured.map((p) => p.slug)).toEqual(["flipslap", "whereland", "litara", "crewcapade", "civic"]));
 test("civic links to new home", () => expect(featured.find((p) => p.slug === "civic")!.primary.href).toBe("https://civic.the.ismaili/"));
 test("links are https or site-relative", () => {
   const hrefs = [...featured.flatMap((p) => [p.primary.href, p.secondary?.href]), ...more.map((p) => p.href)].filter(Boolean);
@@ -10,12 +10,12 @@ test("links are https or site-relative", () => {
 });
 test("flipslap links to case study", () => expect(featured[0].secondary!.href).toBe("/projects/flipslap/"));
 test("whereland is live on iOS", () => {
-  expect(featured[3].status).toBe("live");
-  expect(featured[3].statusLabel).toBe("Live on iOS");
+  expect(featured[1].status).toBe("live");
+  expect(featured[1].statusLabel).toBe("Live on iOS");
 });
 test("App Store links for Flipslap and Whereland", () => {
   expect(featured[0].appStore).toBe("https://apps.apple.com/app/id6838099862");
-  expect(featured[3].primary.href).toBe("https://apps.apple.com/app/id6840721476");
+  expect(featured[1].primary.href).toBe("https://apps.apple.com/app/id6840721476");
 });
 test("archive names", () =>
   expect(archive).toEqual(["Quadris", "Snake", "JSketch", "Slots", "Notes", "Odds", "KLTennis", "Retropie", "Cognitive Tennis", "Personal Website 1.0", "Personal Website 2.0"]));
