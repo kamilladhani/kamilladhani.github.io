@@ -12,7 +12,7 @@ export const featured: FeaturedProject[] = [
     status: "live",
     statusLabel: "Live on web & iOS",
     stack: ["TypeScript", "WebSockets", "Expo", "Postgres"],
-    primary: { label: "Play now", href: "https://flipslap-web.litara-app.workers.dev/" },
+    primary: { label: "Play now", href: "https://flipslap.pages.dev/" },
     secondary: { label: "How it's built", href: "/projects/flipslap/" },
     appStore: "https://apps.apple.com/app/id6838099862",
   },
@@ -47,7 +47,7 @@ export const featured: FeaturedProject[] = [
     stack: ["React Native", "Expo", "Supabase"],
     image: crewcapade,
     imageAlt: "Season scores and the Five-song story challenge",
-    primary: { label: "Visit crewcapade.com", href: "https://crewcapade.com/" },
+    primary: { label: "Sign in to Crewcapade", href: "https://crewcapade.com/" },
   },
   {
     slug: "civic",
@@ -57,8 +57,9 @@ export const featured: FeaturedProject[] = [
     statusLabel: "Live",
     stack: ["React", "TypeScript", "Supabase"],
     image: civic,
-    imageAlt: "Synthetic Winter Campaign dashboard with events, volunteers, hours and people served",
-    primary: { label: "Visit civic.the.ismaili", href: "https://civic.the.ismaili/" },
+    imageAlt: "Synthetic Winter Campaign with 9 events, 15 volunteers, 30 hours and 60 people served",
+    primary: { label: "Explore initiatives", href: "https://the.ismaili/service/ismaili-civic/hub/public/initiatives" },
+    secondary: { label: "Stories of service", href: "https://the.ismaili/service/ismaili-civic/hub/public/events" },
   },
 ];
 

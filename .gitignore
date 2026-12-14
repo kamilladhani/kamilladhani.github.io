@@ -4,3 +4,6 @@ dist/
 .superpowers/
 .DS_Store
 .claude/launch.json
+
+test-results/
+playwright-report/

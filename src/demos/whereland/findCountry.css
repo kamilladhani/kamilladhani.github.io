@@ -1,44 +1,24 @@
-.fc-preview {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  position: relative;
-  isolation: isolate;
-  min-height: 210px;
-  padding: 20px 45% 20px clamp(16px, 3vw, 32px);
-  background: #0e1a26;
-}
-/* Frame just the globe from the existing store graphic. */
-.fc-preview::before {
-  content: "";
-  position: absolute;
-  right: 4%;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(38%, 190px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: url("../../assets/projects/whereland.png") right center / auto 120% no-repeat;
-  box-shadow: inset -8px -12px 24px #19568426, 0 8px 36px #4787aa26;
-  z-index: -1;
-}
-.fc-preview p { color: #d6e2ee; font-size: 14px; margin: 0; text-wrap: balance; }
-.fc { background: #0f1724; padding: 14px; color: #e8eaf0; font-size: 15px; }
-.fc-hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; margin-bottom: 10px; }
-.fc-progress { color: #8b90a0; font-size: 13px; }
-.fc-map { display: block; width: 100%; max-width: min(520px, 70svh); margin: 0 auto; height: auto; background: #12283d; border-radius: 10px; cursor: crosshair; touch-action: manipulation; user-select: none; }
-.fc-land { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; transition: fill 120ms; }
-.fc-inert { fill: #6e7f93; stroke: #12283d; stroke-width: 0.6; }
-.fc-marker { fill: #d6e2ee; stroke: #12283d; stroke-width: 0.6; }
+.fc { background: #0f1c29; padding: 14px; color: var(--text); font-size: 15px; }
+.fc-loading { display: grid; align-content: center; justify-items: center; gap: 12px; min-height: 190px; }
+.fc-hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; margin-bottom: 10px; }
+.fc-hud b { font-size: 17px; color: var(--text); }
+.fc-progress, .fc-credit { color: #aabacc; font-size: 13px; }
+.fc-miss { color: #ffc2ab; }
+.fc .fc-stop { flex: none; }
+.fc-map { display: block; width: 100%; max-width: min(460px, 52svh); margin: 0 auto; height: auto; background: #15334a; border-radius: 10px; user-select: none; }
+.fc-map[data-playing=true] { cursor: crosshair; touch-action: manipulation; }
+.fc-land, .fc-inert, .fc-marker { fill: #d6e2ee; stroke: #15334a; stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
+.fc-inert { fill: #728698; }
+.fc-focus, .fc-right, .fc-wrong { stroke: #071929; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.fc-focus { fill: #f8d879; }
 .fc-right { fill: #3ccf91; }
-.fc-wrong { fill: #f26b1d; }
-.fc-credit { margin: 8px 0 0; font-size: 11px; color: #8b90a0; }
-.fc-note { margin: 0; color: #b8c4d6; }
-@media (max-width: 760px) {
-  .fc-preview { min-height: 180px; }
-  .fc-preview::before { max-width: 150px; }
-  .fc-preview .btn { font-size: 13px; padding-inline: 14px; }
-}
-@media (prefers-reduced-motion: reduce) { .fc-land { transition: none; } }
+.fc-wrong { fill: #ff9156; stroke-dasharray: 3 2; }
+.fc-tip, .fc-credit { margin: 10px 0 0; }
+.fc-tip { font-size: 14px; color: #d6e2ee; }
+.fc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.fc-choices .btn, .fc .fc-stop { justify-content: center; background: #19364d; border-color: #547994; line-height: 1.35; overflow-wrap: anywhere; }
+.fc-choices .btn:hover, .fc .fc-stop:hover { border-color: var(--accent); }
+.fc .fc-next { display: flex; width: 100%; justify-content: center; margin-top: 12px; }
+.fc-summary { margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.fc-summary li { padding-block: 8px; border-top: 1px solid #36526a; }
+.fc-summary span { display: block; color: #ffc2ab; }

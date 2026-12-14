@@ -6,7 +6,7 @@ const text = () => html().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("hero headline", () => {
   expect(text()).toContain("I build software that brings people together.");
-  expect(text()).toContain("help communities organize and friends play together");
+  expect(text()).toContain("Waterloo Computer Science grad and full-stack developer");
   expect(text()).not.toContain("actually use");
 });
 test("hero serves the portrait locally at responsive sizes", () => {
@@ -32,7 +32,7 @@ test("App Store buttons carry the Apple icon", () => {
     expect(html()).toMatch(new RegExp(`<a[^>]*href="https://apps\\.apple\\.com/app/id${id}"[^>]*>\\s*<svg[^>]*aria-hidden="true"`));
   }
 });
-test("links civic new home", () => expect(html()).toContain("https://civic.the.ismaili/"));
+test("links the public Civic initiative catalogue", () => expect(html()).toContain("https://the.ismaili/service/ismaili-civic/hub/public/initiatives"));
 test("links LinkedIn", () => expect(html()).toContain("https://www.linkedin.com/in/kamilladhani/"));
 test("links Flipslap case study", () => expect(html()).toContain("/projects/flipslap/"));
 test("has archive", () => expect(text()).toContain("Archive"));
@@ -60,5 +60,21 @@ test("only playable cards render a demo, before their external actions", () => {
       expect(card).toContain('<img');
       expect(card).not.toMatch(/sign-in|Start a round/i);
     }
+  }
+});
+
+test("project actions use both public Civic collections and direct game links", () => {
+  expect(html()).toContain('href="https://the.ismaili/service/ismaili-civic/hub/public/events"');
+  expect(html()).toContain('href="https://flipslap.pages.dev/"');
+  expect(html()).not.toMatch(/civic\.the\.ismaili|workers\.dev/);
+  expect(html().match(/aria-label="App Store for /g)).toHaveLength(3);
+  expect(html().match(/aria-label="View full image of /g)).toHaveLength(3);
+});
+
+test("the static page hides game controls until the loader is ready", () => {
+  expect(html().match(/class="controls" hidden/g)).toHaveLength(2);
+  expect(html()).not.toMatch(/<astro-island|whereland-europe\.json/);
+  for (const mode of ["timed", "practice", "map", "capitals"]) {
+    expect(html()).toContain(`data-mode="${mode}"`);
   }
 });

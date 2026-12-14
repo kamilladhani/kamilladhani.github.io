@@ -1,0 +1,116 @@
+---
+interface Props { game: "flipslap" | "whereland"; playUrl: string }
+const { game, playUrl } = Astro.props;
+const cards = game === "flipslap";
+const name = cards ? "Flipslap" : "Whereland";
+---
+<div class="game" data-demo={game} data-url={playUrl}>
+  <div class:list={["preview", game]}>
+    {cards ? (
+      <div class="fan" aria-hidden="true">
+        <span>7<b>♠</b></span><span>K<b>♦</b></span><span>7<b>♥</b></span>
+      </div>
+    ) : <img src="/europe.webp" width="160" height="160" loading="lazy" alt="" />}
+    <div class="instructions">
+      {cards ? (
+        <p><strong>Sandwich</strong> · 7, anything, 7<br/>Spot the slaps in 30 seconds or practise at your own pace.</p>
+      ) : <p>Find five European countries on the map or match their capitals.</p>}
+      <div class="controls" hidden>
+        <button type="button" data-mode={cards ? "timed" : "map"} class="btn btn-start" aria-label={`Start a round of ${name}`}>Start a round</button>
+        <button type="button" data-mode={cards ? "practice" : "capitals"} class="btn alternate" aria-label={cards ? "Practice Flipslap" : "Capitals quiz for Whereland"}>{cards ? "Practice" : "Capitals"}</button>
+      </div>
+      <p class="notice" role="status"></p>
+    </div>
+  </div>
+  <div class="mount" hidden></div>
+</div>
+
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>("[data-demo]")) {
+    const preview = demo.querySelector<HTMLElement>(".preview")!;
+    const mount = demo.querySelector<HTMLElement>(".mount")!;
+    const controls = preview.querySelector<HTMLElement>(".controls")!;
+    const notice = preview.querySelector<HTMLElement>(".notice")!;
+    const buttons = controls.querySelectorAll("button");
+
+    for (const button of buttons) {
+      button.addEventListener("click", async () => {
+        if (demo.hasAttribute("aria-busy")) return;
+        demo.setAttribute("aria-busy", "true");
+        buttons.forEach(b => b.setAttribute("aria-disabled", "true"));
+        notice.textContent = "Loading…";
+        const mode = button.dataset.mode;
+        try {
+          const [{ createRoot }, { createElement }, game] = await Promise.all([
+            import("react-dom/client"),
+            import("react"),
+            mode === "timed" || mode === "practice"
+              ? import("~/demos/flipslap/SlapTrainer")
+              : import("~/demos/whereland/FindCountry"),
+          ]);
+          const root = createRoot(mount);
+          const onExit = () => {
+            root.unmount();
+            mount.hidden = true;
+            preview.hidden = false;
+            button.focus();
+          };
+          // A hidden button can stay focused until the next layout. Release it
+          // before the game checks where focus is, leaving other links alone.
+          if (document.activeElement === button) button.blur();
+          preview.hidden = true;
+          mount.hidden = false;
+          notice.textContent = "";
+          if (mode === "practice" || mode === "timed") {
+            const Trainer = game.default as typeof import("~/demos/flipslap/SlapTrainer").default;
+            root.render(createElement(Trainer, { onExit, playUrl: demo.dataset.url!, mode }));
+          } else {
+            const MapGame = game.default as typeof import("~/demos/whereland/FindCountry").default;
+            root.render(createElement(MapGame, { onExit, mode: mode === "capitals" ? "capitals" : "map" }));
+          }
+        } catch {
+          preview.hidden = false;
+          mount.hidden = true;
+          notice.textContent = "The game couldn’t load. Try again or use the project links.";
+        } finally {
+          demo.removeAttribute("aria-busy");
+          buttons.forEach(b => b.removeAttribute("aria-disabled"));
+        }
+      });
+    }
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .game, .mount { display: grid; grid-template-columns: minmax(0,1fr); }
+  .game [hidden] { display: none; }
+  .preview { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 22px 16px; color: #e9f4f1; text-align: center; }
+  .flipslap { flex-direction: column; background: radial-gradient(ellipse at 50% 30%, #146250, #0c3b32 65%, #0b2823); }
+  .fan { display: flex; justify-content: center; align-items: center; padding: 4px 0 9px; }
+  .fan span { display: grid; align-content: center; width: 58px; height: 78px; margin-inline: -3px; background: #fbfaf5; border-radius: 8px; font-size: 23px; line-height: 1.08; font-weight: 800; color: #c82d26; box-shadow: 0 4px 14px #0004; }
+  .fan span:first-child { color: #14161c; transform: translateY(7px) rotate(-14deg); }
+  .fan span:nth-child(2) { z-index: 1; }
+  .fan span:last-child { transform: translateY(7px) rotate(14deg); }
+  .instructions { min-width: 0; }
+  .instructions p { text-wrap: balance; margin: 0 auto; font-size: 14px; max-width: 34ch; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .alternate { background: #0d162299; border-color: #cce3ee77; font-weight: 600; }
+  .alternate:hover { background: #192939; }
+  .controls button { padding: 8px 14px; justify-content: center; font-size: 14px; }
+  .controls button[aria-disabled] { opacity: .75; cursor: wait; }
+  .instructions .notice:not(:empty) { margin-top: 8px; }
+  .whereland { background: #102339; flex-wrap: wrap; container-type: inline-size; }
+  .whereland img { width: min(35%, 160px); order: 1; }
+  .whereland .instructions { flex: 1; text-align: left; max-width: 300px; }
+  .whereland .controls { justify-content: start; }
+  .whereland p { margin-left: 0; }
+  @container (max-width: 397px) {
+    .whereland button { width: min(100%, 160px); }
+  }
+  @media (max-width: 760px) {
+    .preview { padding: 18px 12px; }
+    .fan span { width: 50px; height: 66px; font-size: 21px; }
+    .controls button { padding-inline: 12px; font-size: 13px; }
+  }
+</style>

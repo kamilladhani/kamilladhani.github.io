@@ -1,11 +1,11 @@
 ---
 layout: ~/layouts/CaseStudy.astro
 title: "Flipslap — How it's built"
-description: "How Flipslap, a real-time multiplayer Egyptian Rat Slap game for web, iOS and Android, keeps slaps fair: one deterministic rules engine and an authoritative game server."
+description: "How Flipslap, a real-time multiplayer Egyptian Rat Slap game for web and iOS, keeps slaps fair: one deterministic rules engine and an authoritative game server."
 eyebrow: "How it's built"
-lede: "A real-time, multiplayer Egyptian Rat Slap card game for web, iOS and Android. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
+lede: "A real-time, multiplayer Egyptian Rat Slap card game for web and iOS. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
 ---
-import SlapTrainer from "~/demos/flipslap/SlapTrainer";
+import Demo from "~/components/Demo.astro";
 import FlipslapArchitecture from "~/components/FlipslapArchitecture.astro";
 import Icon from "~/components/Icon.astro";
 import { featured } from "~/data/projects";
@@ -34,7 +34,7 @@ This trainer runs the same rules engine as the real game, in your browser. It pl
 "spot the pattern" part. The real game adds opponents, challenges and burns.
 
 <div class="demo-frame">
-  <SlapTrainer client:visible />
+  <Demo game="flipslap" playUrl={project.primary.href} />
 </div>
 
 ## The hard part: whose slap was first?
@@ -43,8 +43,7 @@ On one table, the fastest hand is obvious. Online, a slap from a phone on Wi-Fi 
 slower slap from a laptop on fibre. If the server simply took slaps in arrival order, the network,
 not the player, would decide who wins.
 
-So **a slap counts from the moment of the tap, not when it arrives**, within limits that make
-faking it pointless:
+The server compares **tap times** within a limited window.
 
 | Step | What happens |
 | --- | --- |
@@ -54,9 +53,7 @@ faking it pointless:
 | Grace | For **750 ms** after a pile is won, a late, invalid tap costs nothing, so a hand already in motion isn't punished. |
 | Lockout | A bad slap locks that player out for **500 ms**, which makes spamming the slap button a losing strategy. |
 
-The 150 ms cap evens out ordinary mobile and Wi-Fi latency, but it's too small to win piles by
-claiming a tap you didn't make. The 80 ms hold is long enough for competing slaps to arrive and short
-enough that nobody notices.
+The 150 ms cap limits how far the server can backdate a tap. The 80 ms hold gives competing slaps time to arrive before the server decides who wins the pile.
 
 ## Architecture
 
@@ -82,7 +79,12 @@ timers and bots with a manual clock.
 
 ## Where it runs
 
-The web app is a static build on **Cloudflare Workers**. The game server is a single **Render**
+The web app is a static build on **Cloudflare Pages**. The game server is a single **Render**
 process, since rooms and matchmaking live in its memory, with match history in **Neon** Postgres.
 Locally, the server uses an embedded Postgres, so `pnpm dev` needs nothing else installed. Browser
 end-to-end tests build both apps and play real games against fresh servers.
+
+<div class="btn-row">
+  <a class="btn btn-primary" href={project.primary.href}>Play Flipslap →</a>
+  <a class="btn" href="/#projects">Projects →</a>
+</div>
