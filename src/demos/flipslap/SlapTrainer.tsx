@@ -30,6 +30,7 @@ function startRound(mode: Props["mode"]) {
 export default function SlapTrainer({ mode, playUrl, onExit }: Props) {
   const practice = mode === "practice";
   const [round, setRound] = useState(() => startRound(mode));
+  const [reviewCards, setReviewCards] = useState<Card[]>([]);
   const [timeLeft, setTimeLeft] = useState(ROUND_MS);
   const [resultHeight, setResultHeight] = useState<number>();
   const panel = useRef<HTMLDivElement>(null);
@@ -83,8 +84,10 @@ export default function SlapTrainer({ mode, playUrl, onExit }: Props) {
     setRound(startRound(mode));
   }
 
-  const top = round.pile.slice(-3);
   const result = round.lastResult;
+  // Scoring clears a won pile. Keep its pattern visible until the next practice card.
+  const reviewing = practice && result?.kind === "hit";
+  const top = reviewing ? reviewCards : round.pile.slice(-3);
   const answered = practice && (result?.kind === "hit" || result?.kind === "bad");
 
   return (
@@ -137,10 +140,11 @@ export default function SlapTrainer({ mode, playUrl, onExit }: Props) {
               onClick={(event) => {
                 // Native click waits for release and cancels scrolling gestures.
                 if (answered || event.button !== 0) return;
+                if (practice) setReviewCards(top);
                 setRound(slap);
               }}
             >
-              SLAP
+              SLAP{reviewing && <span aria-hidden="true"> ✓</span>}
             </button>
             {practice && (
               <button type="button" className="btn btn-primary" onClick={() => round.deck.length ? setRound(flip) : finish(false)}>

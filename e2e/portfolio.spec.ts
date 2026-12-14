@@ -56,11 +56,15 @@ for (const path of ["/", "/projects/flipslap/"]) {
     await button(page, "Practice Flipslap").click();
     const slap = button(page, "SLAP");
     await expect(slap).toBeFocused();
+    const cards = page.locator(".st-card");
+    await expect(cards).toHaveText(["7♠", "K♦", "7♥"]);
     await slap.click();
     await expect(page.getByText("Sandwich! +1", { exact: true })).toBeVisible();
     await expect(slap).toBeDisabled();
+    await expect(cards).toHaveText(["7♠", "K♦", "7♥"]);
     await page.locator(".st").screenshot({ path: info.outputPath("practice.png") });
     await button(page, "Next card").click();
+    await expect(cards).toHaveCount(1);
     await slap.press("Space");
     await expect(page.getByText("No slap there −1", { exact: true })).toBeVisible();
     await button(page, "Stop").click();
