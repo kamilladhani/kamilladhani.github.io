@@ -1,6 +1,6 @@
 import type { FeaturedProject, MinorProject } from "./types";
 import crewcapade from "~/assets/projects/crewcapade.png";
-import civic from "~/assets/projects/civic.png";
+import civic from "~/assets/projects/civic-homepage.jpg";
 import litara from "~/assets/projects/litara.png";
 
 export const featured: FeaturedProject[] = [
@@ -57,7 +57,7 @@ export const featured: FeaturedProject[] = [
     statusLabel: "Live",
     stack: ["React", "TypeScript", "Supabase"],
     image: civic,
-    imageAlt: "Synthetic Winter Campaign with 9 events, 15 volunteers, 30 hours and 60 people served",
+    imageAlt: "Ismaili Civic Hub homepage featuring Roots for Change and community contributions",
     primary: { label: "Explore initiatives", href: "https://the.ismaili/service/ismaili-civic/hub/public/initiatives" },
     secondary: { label: "Stories of service", href: "https://the.ismaili/service/ismaili-civic/hub/public/events" },
   },

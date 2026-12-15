@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Featured apps use synthetic dashboard and store captures, never hosted sign-in pages.
+# Capture Civic separately at https://the.ismaili/service/ismaili-civic/hub/
+# Include the public navigation through the community totals in civic-homepage.jpg.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
