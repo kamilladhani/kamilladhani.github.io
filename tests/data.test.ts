@@ -3,7 +3,7 @@ import { archive, featured, more } from "~/data/projects";
 import { jobs } from "~/data/experience";
 
 test("featured order", () => expect(featured.map((p) => p.slug)).toEqual(["flipslap", "whereland", "litara", "crewcapade", "civic"]));
-test("civic links to new home", () => expect(featured.find((p) => p.slug === "civic")!.primary.href).toBe("https://civic.the.ismaili/"));
+test("civic links to the initiative catalogue", () => expect(featured.find((p) => p.slug === "civic")!.primary.href).toBe("https://the.ismaili/service/ismaili-civic/hub/public/initiatives"));
 test("links are https or site-relative", () => {
   const hrefs = [...featured.flatMap((p) => [p.primary.href, p.secondary?.href]), ...more.map((p) => p.href)].filter(Boolean);
   for (const h of hrefs) expect(h).toMatch(/^(https:\/\/|\/|#)/);

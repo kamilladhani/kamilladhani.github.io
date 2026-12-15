@@ -3,9 +3,10 @@ import {
   Rng,
   createCountryIndex,
   createTapIndex,
+  hitTest,
   isTap,
-  judgeTap,
   type CountriesFile,
+  type Country,
   type Frame,
   type Point,
   type ShapesFile,
@@ -21,28 +22,53 @@ export interface DemoData {
   shapes: ShapesFile;
 }
 
+export type FindMode = "map" | "capitals";
 export interface FindAnswer { target: string; correct: boolean; hit: TapHit }
+export interface FindChoice { id: string; label: string; location?: string }
 
 export interface FindRound {
   taps: TapIndex;
   shapes: ShapesFile;
   targets: string[];
+  choices: FindChoice[][];
   index: number;
   answers: FindAnswer[];
   over: boolean;
 }
 
+export function givesAwayName(country: Country) {
+  return !country.capital || country.capital.includes(country.name);
+}
+
+/** Use a bordering country as the clue if a capital would reveal the answer. */
+function choicesFor(target: Country, pool: Country[], mode: FindMode, rng: Rng): FindChoice[] {
+  if (mode === "map" && givesAwayName(target)) {
+    const neighbours = pool.filter((c) => target.neighbors.includes(c.id));
+    const border = rng.shuffle(neighbours)[0]!;
+    const others = rng.shuffle(pool.filter((c) => c !== target && !target.neighbors.includes(c.id)));
+    return rng.shuffle([
+      { id: target.id, label: border.name, location: border.id },
+      ...others.slice(0, 3).map((c) => ({ id: c.id, label: c.name })),
+    ]);
+  }
+  const others = rng.shuffle(pool.filter((c) => c !== target && !givesAwayName(c))).slice(0, 3);
+  return rng.shuffle([target, ...others]).map((c) => ({
+    id: c.id,
+    label: mode === "capitals" ? c.name : c.capital!,
+  }));
+}
+
 /** `length` distinct UN-member European countries, in a seeded order. */
-export function newFindRound(data: DemoData, seed: number, length = 5): FindRound {
+export function newFindRound(data: DemoData, seed: number, length = 5, mode: FindMode = "map"): FindRound {
   const index = createCountryIndex(data.countries);
   const taps = createTapIndex(index, data.shapes);
-  const pool = index.all.filter((c) => c.status === "un").map((c) => c.id);
+  const pool = index.all.filter((c) => c.status === "un" && (mode === "map" || !givesAwayName(c)));
+  if (pool.length < Math.max(length, 4)) throw new Error("Not enough countries");
   const rng = new Rng(seed);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng.next() * (i + 1));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-  }
-  return { taps, shapes: data.shapes, targets: pool.slice(0, length), index: 0, answers: [], over: false };
+  const selected = rng.shuffle(pool).slice(0, length);
+  const targets = selected.map((c) => c.id);
+  const choices = selected.map((c) => choicesFor(c, pool, mode, rng));
+  return { taps, shapes: data.shapes, targets, choices, index: 0, answers: [], over: false };
 }
 
 /** A pointer down/up pair (screen pixels) is a tap, not a scroll or drag, within the engine's slop. */
@@ -68,8 +94,16 @@ function distanceToRings(rings: readonly (readonly number[])[], [x, y]: Point): 
   return best;
 }
 
-/** Judges a tap (frame coordinates) against the current target with the real engine. A tap within
- *  `outlineTolerance` of the target's outline also counts, so tiny countries are fair on a phone. */
+/** Choices identify a specific country and never use the map's touch tolerance. */
+export function recordAnswer(r: FindRound, hit: TapHit): FindRound {
+  if (r.over) return r;
+  const target = r.targets[r.index]!;
+  const correct = hit.kind === "country" && hit.id === target;
+  const answers = [...r.answers, { target, correct, hit }];
+  const index = r.index + 1;
+  return { ...r, answers, index, over: index >= r.targets.length };
+}
+
 export function answer(
   r: FindRound,
   p: Point,
@@ -78,11 +112,23 @@ export function answer(
 ): FindRound {
   if (r.over) return r;
   const target = r.targets[r.index]!;
-  const judged = judgeTap(r.taps, p, target, markerRadius);
-  const near = !judged.correct && distanceToRings(r.shapes[target] ?? [], p) <= outlineTolerance;
-  const correct = judged.correct || near;
-  const hit: TapHit = near ? { kind: "country", id: target } : judged.hit;
-  const answers = [...r.answers, { target, correct, hit }];
-  const index = r.index + 1;
-  return { ...r, answers, index, over: index >= r.targets.length };
+  const shape = r.taps.shapes.get(target)!;
+  // At this map's native resolution, Luxembourg spans 13 units and Belgium 44.
+  const tinyExtent = 16;
+  const extent = Math.max(shape.x1 - shape.x0, shape.y1 - shape.y0);
+  const scale = markerRadius / RULES.markerTapRadiusPx;
+  // A visible marker wins over a neighbour's expanded target. Limit forgiveness
+  // to the nearest marker and to very small outlines like Luxembourg.
+  const direct = hitTest(r.taps, p, markerDotRadius(scale));
+  if (direct.kind === "country" && r.taps.countries.byId.get(direct.id)?.marker) {
+    return recordAnswer(r, direct);
+  }
+  if (r.taps.countries.byId.get(target)?.marker) {
+    const nearest = hitTest(r.taps, p, Math.min(markerRadius, markerDotRadius(scale) + outlineTolerance));
+    if (nearest.kind === "country" && nearest.id === target) return recordAnswer(r, nearest);
+  } else if (extent <= tinyExtent &&
+    distanceToRings(r.shapes[target]!, p) <= Math.min(outlineTolerance, extent / 2)) {
+    return recordAnswer(r, { kind: "country", id: target });
+  }
+  return recordAnswer(r, direct);
 }

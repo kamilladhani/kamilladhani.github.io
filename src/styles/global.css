@@ -77,3 +77,5 @@ button.btn { font-family: inherit; line-height: inherit; cursor: pointer; }
 @media (max-width: 600px) {
   .btn-row > .btn { flex: 1 1 auto; justify-content: center; }
 }
+.skip { position: absolute; left: 16px; top: 8px; z-index: 10; background: var(--bg); padding: 10px 14px; transform: translateY(-160%); }
+.skip:focus { transform: none; }

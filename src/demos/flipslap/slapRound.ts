@@ -1,4 +1,4 @@
-import { findSlap, makeDeck, mulberry32, rulesFromPreset, shuffle, type Card, type SlapPattern } from "~/vendor/flipslap-engine";
+import { cardLabel, findSlap, makeDeck, mulberry32, rulesFromPreset, shuffle, type Card, type SlapPattern } from "~/vendor/flipslap-engine";
 
 export const FLIP_MS = 900;
 export const ROUND_MS = 30_000;
@@ -14,7 +14,17 @@ export const SLAP_RULES: readonly { pattern: SlapPattern; label: string; example
   { pattern: "sandwichTen", label: "Sandwich 10", example: "3 x 7" },
 ];
 
-export type SlapResult = { kind: "hit"; pattern: SlapPattern } | { kind: "miss" } | { kind: "bad" };
+export type SlapResult =
+  | { kind: "hit"; pattern: SlapPattern; delta: number }
+  | { kind: "miss"; pattern: SlapPattern }
+  | { kind: "bad"; delta: number };
+
+export function resultText(result: SlapResult | null): string {
+  if (!result) return "";
+  if (result.kind === "bad") return result.delta ? `No slap there −${-result.delta}` : "No slap there";
+  const label = SLAP_RULES.find((rule) => rule.pattern === result.pattern)?.label ?? result.pattern;
+  return result.kind === "hit" ? `${label}! +${result.delta}` : `Missed one · ${label}`;
+}
 
 export interface RoundState {
   pile: Card[];
@@ -37,18 +47,25 @@ export function newRound(seed: number): RoundState {
   };
 }
 
+/** Begin practice with the same sandwich shown before play, keeping each card unique. */
+export function newPracticeRound(seed: number): RoundState {
+  const round = newRound(seed);
+  const pile = ["7♠", "K♦", "7♥"].map((label) => round.deck.find((card) => cardLabel(card) === label)!);
+  return { ...round, pile, deck: round.deck.filter((card) => !pile.includes(card)) };
+}
+
 /** Flips the next card. Flipping over an unclaimed slap counts as a miss; an empty deck ends the round. */
 export function flip(s: RoundState): RoundState {
   if (s.over) return s;
   const [next, ...rest] = s.deck;
   if (!next) return { ...s, over: true };
-  const missed = findSlap(s.pile, CLASSIC) !== null;
+  const missed = findSlap(s.pile, CLASSIC);
   return {
     ...s,
     pile: [...s.pile, next],
     deck: rest,
     streak: missed ? 0 : s.streak,
-    lastResult: missed ? { kind: "miss" } : s.lastResult,
+    lastResult: missed ? { kind: "miss", pattern: missed } : null,
   };
 }
 
@@ -56,9 +73,13 @@ export function flip(s: RoundState): RoundState {
 export function slap(s: RoundState): RoundState {
   if (s.over) return s;
   const pattern = findSlap(s.pile, CLASSIC);
-  if (!pattern) return { ...s, score: Math.max(0, s.score - 1), streak: 0, lastResult: { kind: "bad" } };
+  if (!pattern) {
+    const score = Math.max(0, s.score - 1);
+    return { ...s, score, streak: 0, lastResult: { kind: "bad", delta: score - s.score } };
+  }
   const streak = s.streak + 1;
-  return { ...s, pile: [], score: s.score + 1 + (streak >= 3 ? 1 : 0), streak, lastResult: { kind: "hit", pattern } };
+  const delta = streak >= 3 ? 2 : 1;
+  return { ...s, pile: [], score: s.score + delta, streak, lastResult: { kind: "hit", pattern, delta } };
 }
 
 /** Ends the round early; the score stands. */

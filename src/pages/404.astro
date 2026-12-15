@@ -2,10 +2,10 @@
 import Base from "~/layouts/Base.astro";
 import Nav from "~/components/Nav.astro";
 ---
-<Base title="Page not found — Kamil Ladhani" description="This page doesn't exist.">
+<Base title="Page not found — Kamil Ladhani" description="This page doesn't exist." errorPage>
   <Nav />
-  <main class="wrap nf">
-    <h1>Nothing to slap here.</h1>
+  <main id="main" class="wrap nf">
+    <h1>Page not found.</h1>
     <p>This page doesn't exist, or it moved.</p>
     <a class="btn btn-primary" href="/">Back to the home page</a>
   </main>

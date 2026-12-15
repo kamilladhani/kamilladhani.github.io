@@ -8,9 +8,9 @@ interface Props {
 }
 const { frontmatter: fm } = Astro.props;
 ---
-<Base title={fm.title} description={fm.description}>
+<Base title={fm.title} description={fm.description} ogImage="/og-flipslap.png" article>
   <Nav />
-  <main class="wrap">
+  <main id="main" class="wrap">
     <article class="prose">
       <p class="eyebrow">{fm.eyebrow}</p>
       <h1>{fm.title.split(" — ")[0]}</h1>

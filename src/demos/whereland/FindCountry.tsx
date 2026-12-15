@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { RULES, type Point } from "~/vendor/whereland-engine";
-import { answer, isTapGesture, markerDotRadius, newFindRound, type DemoData, type FindRound } from "./findRound";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { RULES, type Point, type TapHit } from "~/vendor/whereland-engine";
+import { answer, givesAwayName, isTapGesture, markerDotRadius, newFindRound, recordAnswer, type DemoData, type FindMode, type FindRound } from "./findRound";
 import "./findCountry.css";
 
 const DATA_URL = "/demos/whereland-europe.json";
-const FEEDBACK_MS = 1100;
-/** Screen pixels around a country's outline that still count, so tiny countries are tappable on a phone. */
+/** Maximum screen pixels of forgiveness around a tiny country's outline. */
 const OUTLINE_TOLERANCE_PX = 8;
 
 const pathOf = (rings: number[][]) =>
@@ -23,7 +22,7 @@ function MapSvg({
   onTap,
 }: {
   data: DemoData;
-  highlight: Record<string, "right" | "wrong">;
+  highlight: Record<string, "right" | "wrong" | "focus">;
   onTap?: (p: Point, markerRadius: number, outlineTolerance: number) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -66,6 +65,7 @@ function MapSvg({
     <svg
       ref={svg}
       className="fc-map"
+      data-playing={!!onTap}
       viewBox={data.viewBox.join(" ")}
       onPointerDown={onTap ? onDown : undefined}
       onPointerUp={onTap ? onUp : undefined}
@@ -74,7 +74,10 @@ function MapSvg({
       aria-label="Map of Europe"
     >
       {paths.map((p) => (
-        <path key={p.id} data-id={p.id} d={p.d} className={p.inert ? "fc-inert" : `fc-land ${highlight[p.id] ? `fc-${highlight[p.id]}` : ""}`} />
+        <path key={p.id} data-id={p.id} d={p.d} className={p.inert ? "fc-inert" : "fc-land"} />
+      ))}
+      {paths.filter((p) => highlight[p.id]).map((p) => (
+        <path key={`outline-${p.id}`} d={p.d} className={`fc-${highlight[p.id]}`} />
       ))}
       {markers.map((c) => (
         <circle key={c.id} data-id={c.id} cx={c.point[0]} cy={c.point[1]} r={markerDotRadius(framePerPx)} className={`fc-marker ${highlight[c.id] ? `fc-${highlight[c.id]}` : ""}`} />
@@ -83,86 +86,179 @@ function MapSvg({
   );
 }
 
-export default function FindCountry() {
+interface Props { mode: FindMode; onExit: () => void }
+
+function start(data: DemoData, mode: FindMode) {
+  return newFindRound(data, Math.floor(Math.random() * 2 ** 32), 5, mode);
+}
+
+export default function FindCountry({ mode, onExit }: Props) {
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState(false);
   const [data, setData] = useState<DemoData | null>(null);
   const [round, setRound] = useState<FindRound | null>(null);
-  const [feedback, setFeedback] = useState<Record<string, "right" | "wrong"> | null>(null);
-  const [error, setError] = useState(false);
+  const [review, setReview] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const game = useRef<HTMLDivElement>(null);
-  const playing = !!round && !round.over;
+  const action = useRef<HTMLButtonElement>(null);
+  const promptId = useId();
+  const capitals = mode === "capitals";
+  const tipId = useId();
 
   useEffect(() => {
-    if (playing) game.current?.scrollIntoView({ block: "nearest" });
-  }, [playing]);
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const response = await fetch(DATA_URL, { signal: controller.signal });
+        if (!response.ok) throw new Error("Map unavailable");
+        const d: DemoData = await response.json();
+        if (controller.signal.aborted) return;
+        const first = start(d, mode);
+        setData(d);
+        setRound(first);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [attempt, mode]);
 
-  const start = async () => {
-    try {
-      const d = data ?? ((await (await fetch(DATA_URL)).json()) as DemoData);
-      setData(d);
-      setRound(newFindRound(d, (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0));
-      setFeedback(null);
-    } catch {
-      setError(true);
-    }
-  };
+  // Keep the player oriented as the active control changes. A delayed download
+  // should never pull someone back from another link or demo.
+  useLayoutEffect(() => {
+    if (document.activeElement !== document.body && !game.current?.contains(document.activeElement)) return;
+    action.current?.focus({ preventScroll: true });
+    game.current?.scrollIntoView({ block: "nearest" });
+  }, [round, review, error]);
 
-  const nameOf = (id: string) => data?.countries.countries.find((c) => c.id === id)?.name ?? id;
+  const stop = <button type="button" className="btn btn-sm fc-stop" onClick={onExit}>Stop</button>;
 
-  const onTap = (p: Point, markerRadius: number, outlineTolerance: number) => {
-    if (!round || round.over || feedback) return;
-    const next = answer(round, p, markerRadius, outlineTolerance);
-    const last = next.answers[next.answers.length - 1]!;
-    const marks: Record<string, "right" | "wrong"> = { [last.target]: "right" };
-    if (!last.correct && last.hit.kind === "country") marks[last.hit.id] = "wrong";
-    setFeedback(marks);
-    setTimeout(() => {
-      setFeedback(null);
-      setRound(next);
-    }, FEEDBACK_MS);
-    setRound({ ...round, answers: next.answers });
-  };
-
-  if (error) return <p className="fc fc-note">The map couldn't load. Try again later.</p>;
-
-  if (!data || !round) {
+  if (!round || !data) {
     return (
-      <div className="fc-preview">
-        <p>Try it here: find five European countries on the map.</p>
-        <button type="button" className="btn btn-start" onClick={start}>
-          Start a round
-        </button>
+      <div className="fc fc-loading" ref={game}>
+        <div role="status" id={promptId}>{error ? "The map couldn't load." : "Loading…"}</div>
+        <div className="btn-row">
+          {error && (
+            <button ref={action} type="button" className="btn btn-sm btn-primary" aria-describedby={promptId}
+              onClick={() => { setError(false); setAttempt((n) => n + 1); }}>
+              Retry
+            </button>
+          )}
+          {stop}
+        </div>
       </div>
     );
   }
 
+  const country = (id: string) => round.taps.countries.byId.get(id)!;
+  const describeHit = (hit: TapHit) => {
+    if (hit.kind === "country") return country(hit.id).name;
+    return hit.kind === "inert" ? "outside the quiz area" : "open water";
+  };
+  const solution = (id: string) => {
+    const c = country(id);
+    const detail = !capitals && givesAwayName(c)
+      ? `Borders ${c.neighbors.map((n) => country(n).name).join(", ")}`
+      : c.capital;
+    return `${c.name} · ${detail}`;
+  };
+  const total = round.targets.length;
+  const finished = round.over && !review;
   const score = round.answers.filter((a) => a.correct).length;
-  const current = round.targets[round.index];
-  const last = round.answers[round.answers.length - 1];
+  const index = review ? round.index - 1 : round.index;
+  const last = round.answers[index];
+  const target = finished ? null : country(round.targets[index]!);
+  const borderClue = target && !capitals && givesAwayName(target);
+  const selected = last?.hit.kind === "country" ? country(last.hit.id) : null;
+  const highlight: Record<string, "right" | "wrong" | "focus"> = {};
+  if (last) {
+    highlight[last.target] = "right";
+    if (!last.correct && selected) highlight[selected.id] = "wrong";
+  } else if (active) {
+    highlight[active] = "focus";
+  }
+
+  const submit = (next: FindRound) => {
+    setActive(null);
+    setRound(next);
+    setReview(true);
+  };
 
   return (
     <div className="fc" ref={game}>
-      {round.over ? (
-        <div className="fc-hud">
-          <span>
-            You found <b>{score}/5</b>
-          </span>
-          <button type="button" className="btn btn-sm btn-primary" onClick={start}>
-            Play again
-          </button>
+      <div className="fc-hud">
+        <div role="status" aria-atomic="true" id={promptId}>
+          {target ? (
+            <>
+              <div className="fc-progress">{index + 1}/{total} · {capitals ? "Capitals" : "Europe"}</div>
+              {last ? (
+                <>
+                  {!last.correct && <div className="fc-miss">✗ That was {describeHit(last.hit)}.</div>}
+                  <b>✓ {solution(target.id)}</b>
+                </>
+              ) : (
+                <b>{capitals ? `Which country has ${target.capital} as its capital?` : `Find ${target.name}`}</b>
+              )}
+            </>
+          ) : <b>You found {score}/{total}</b>}
         </div>
-      ) : (
-        <div className="fc-hud" aria-live="polite">
-          <span>
-            {feedback && last
-              ? last.correct
-                ? `✓ ${nameOf(last.target)}`
-                : `✗ That was ${last.hit.kind === "country" ? nameOf(last.hit.id) : "not a country"}`
-              : <>Find <b>{current ? nameOf(current) : ""}</b></>}
-          </span>
-          <span className="fc-progress">{Math.min(round.index + 1, 5)}/5</span>
-        </div>
+        {stop}
+      </div>
+      {!capitals && target && (
+        <MapSvg data={data} highlight={highlight} onTap={review ? undefined :
+          (point, radius, tolerance) => submit(answer(round, point, radius, tolerance))} />
       )}
-      <MapSvg data={data} highlight={feedback ?? {}} onTap={round.over ? undefined : onTap} />
+      {!target ? (
+        <>
+          <ul className="fc-summary">
+            {round.answers.map((a) => (
+              <li key={a.target}>
+                <b>{a.correct ? "✓" : "✗"} {solution(a.target)}</b>
+                {!a.correct && <span>That was {describeHit(a.hit)}.</span>}
+              </li>
+            ))}
+          </ul>
+          <button ref={action} type="button" className="btn btn-start" aria-describedby={promptId}
+            onClick={() => setRound(start(data, mode))}>Play again</button>
+        </>
+      ) : review ? (
+        <button ref={action} type="button" className="btn btn-sm btn-primary fc-next" aria-describedby={promptId}
+          onClick={() => setReview(false)}>Next</button>
+      ) : (
+        <>
+          {!capitals && (
+            <p className="fc-tip" id={tipId}>
+              {borderClue
+                ? "Tap the map or choose a country it borders."
+                : "Tap the map or choose its capital."}
+            </p>
+          )}
+          <div className="fc-choices" role="group" aria-labelledby={promptId}>
+            {round.choices[index]!.map((option, i) => (
+              <button type="button" key={option.id} ref={i === 0 ? action : undefined}
+                className="btn btn-sm" aria-describedby={capitals ? promptId : `${promptId} ${tipId}`}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setActive(option.location ?? option.id);
+                }}
+                onBlur={() => setActive(null)}
+                onMouseEnter={() => setActive(option.location ?? option.id)}
+                onMouseLeave={() => setActive(null)}
+                onKeyDown={(e) => {
+                  const steps: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 };
+                  const step = steps[e.key];
+                  if (!step) return;
+                  e.preventDefault();
+                  const buttons = e.currentTarget.parentElement!.querySelectorAll("button");
+                  buttons[(i + step + buttons.length) % buttons.length]?.focus();
+                }}
+                onClick={() => submit(recordAnswer(round, { kind: "country", id: option.id }))}>
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <p className="fc-credit">Country shapes: Natural Earth (public domain). Country data: mledoze/countries (ODbL 1.0).</p>
     </div>
   );

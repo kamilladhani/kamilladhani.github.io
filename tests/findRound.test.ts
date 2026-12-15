@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { createProjection } from "~/vendor/whereland-engine";
-import { answer, isTapGesture, markerDotRadius, newFindRound, type DemoData } from "~/demos/whereland/findRound";
+import { createProjection, RULES } from "~/vendor/whereland-engine";
+import { answer, isTapGesture, markerDotRadius, newFindRound, recordAnswer, type DemoData } from "~/demos/whereland/findRound";
 
 const data: DemoData = JSON.parse(readFileSync("public/demos/whereland-europe.json", "utf8"));
 const country = (id: string) => data.countries.countries.find((c) => c.id === id)!;
@@ -69,3 +69,48 @@ test("farMissOnTinyCountryIsWrong", () => {
 });
 
 test("markerDotRadiusIsFiveScreenPixels", () => expect(markerDotRadius(2.5)).toBe(12.5));
+
+test.each([258, 328, 467])("a direct hit wins over a neighbouring country's tolerance on a %i px map", (width) => {
+  const scale = data.viewBox[2] / width;
+  for (const [tapped, target] of [["NLD", "BEL"], ["VAT", "SMR"], ["BEL", "FRA"], ["BEL", "LUX"], ["LIE", "MCO"], ["FRA", "AND"]] as const) {
+    const r = answer(withTarget(target), country(tapped).point, RULES.markerTapRadiusPx * scale, 8 * scale);
+    expect(r.answers[0]).toEqual({ target, correct: false, hit: { kind: "country", id: tapped } });
+  }
+});
+
+test("a near miss off the coast of Malta can still hit its marker", () => {
+  const [x, y] = country("MLT").point;
+  expect(answer(withTarget("MLT"), [x + 9, y], 22, 8).answers[0]?.correct).toBe(true);
+});
+
+test("each map prompt has four distinct clues with exactly one correct answer", () => {
+  const count = data.countries.countries.filter((c) => c.status === "un").length;
+  const r = newFindRound(data, 5, count);
+  for (const [i, target] of r.targets.entries()) {
+    const c = country(target);
+    const options = r.choices[i]!;
+    expect(new Set(options.map((o) => o.label)).size).toBe(4);
+    expect(options.filter((o) => o.id === target)).toHaveLength(1);
+    if (c.capital?.includes(c.name)) {
+      const borders = c.neighbors.map((id) => country(id)?.name);
+      expect(options.filter((o) => borders.includes(o.label)).map((o) => o.id)).toEqual([target]);
+    } else {
+      expect(options.find((o) => o.id === target)?.label).toBe(c.capital);
+    }
+  }
+});
+
+test("a capitals round can be completed without tapping a location", () => {
+  let r = newFindRound(data, 17, 5, "capitals");
+  for (const [i, id] of r.targets.entries()) {
+    const target = country(id);
+    expect(target.capital).not.toContain(target.name);
+    const options = r.choices[i]!;
+    expect(new Set(options.map((o) => o.label)).size).toBe(4);
+    const choice = options.find((o) => o.label === target.name)!;
+    r = recordAnswer(r, { kind: "country", id: choice.id });
+  }
+  expect(r.over).toBe(true);
+  expect(r.answers.filter((a) => a.correct)).toHaveLength(5);
+  expect(recordAnswer(r, { kind: "country", id: "DEU" })).toBe(r);
+});
