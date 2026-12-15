@@ -6,10 +6,9 @@ const { project } = Astro.props;
 const { image, imageAlt, title, slug } = project;
 const full = await getImage({ src: image, format: "webp", quality: 93 });
 const crew = slug === "crewcapade";
-const scene = slug === "litara";
-const sizes = scene
-  ? "(max-width: 760px) 100vw, (max-width: 1120px) 48vw, 520px"
-  : "(max-width: 760px) 200vw, 1100px";
+const sizes = crew
+  ? "(max-width: 760px) 200vw, 1100px"
+  : "(max-width: 760px) 100vw, (max-width: 1120px) 48vw, 520px";
 ---
 <div class:list={["preview", slug]}>
   <a href={full.src} class="open" aria-label={`View full image of ${title}`}>
@@ -64,11 +63,11 @@ const sizes = scene
   .expand { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; min-height: 44px; background: #203142; }
   .litara { background: #f6efdf; }
   .litara .expand { position: absolute; bottom: 12px; right: 12px; padding: 0 12px; border-radius: 10px; background: #0d0f14e6; }
-  /* Show the campaign panel and the two ends of the standings at a legible scale. */
   .civic .frame, .crewcapade .frame { aspect-ratio: 2 / 1; }
-  .civic .frame img, .crewcapade .frame img { position: absolute; max-width: none; }
-  .civic .frame img { width: 256%; left: -51.2%; top: -37%; }
-  .crewcapade .frame img { width: 200%; left: 0; top: 0; }
+  /* Keep the homepage headline, photo and community totals together. */
+  .civic .frame img { height: 100%; object-fit: cover; object-position: bottom; }
+  /* Show both ends of the Crewcapade standings. */
+  .crewcapade .frame img { position: absolute; max-width: none; width: 200%; left: 0; top: 0; }
   .crewcapade .frame .scores { left: -100%; clip-path: inset(0 0 0 87%); }
   dialog { width: min(1200px, 96vw); padding: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 14px; max-height: 96dvh; }
   dialog::backdrop { background: #04080dd9; }

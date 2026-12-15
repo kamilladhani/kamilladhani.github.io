@@ -33,6 +33,12 @@ test("App Store buttons carry the Apple icon", () => {
   }
 });
 test("links the public Civic initiative catalogue", () => expect(html()).toContain("https://the.ismaili/service/ismaili-civic/hub/public/initiatives"));
+test("the Civic card and full view show the public homepage", () => {
+  const images = html().match(/<img\b[^>]*alt="Ismaili Civic Hub homepage[^"]*Roots for Change[^"]*"[^>]*>/g) ?? [];
+  expect(images).toHaveLength(2);
+  expect(images[0]).toContain('srcset="/_astro/civic-homepage.');
+  expect(images[1]).toContain('data-src="/_astro/civic-homepage.');
+});
 test("links LinkedIn", () => expect(html()).toContain("https://www.linkedin.com/in/kamilladhani/"));
 test("links Flipslap case study", () => expect(html()).toContain("/projects/flipslap/"));
 test("has archive", () => expect(text()).toContain("Archive"));

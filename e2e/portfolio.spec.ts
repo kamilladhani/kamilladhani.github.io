@@ -99,10 +99,17 @@ test("mobile Civic preview zooms and returns focus, with both public routes", as
   await expect(civic.getByRole("link", { name: "Stories of service" })).toHaveAttribute("href", base + "events");
   const open = civic.getByRole("link", { name: /View full image/ });
   await open.scrollIntoViewIfNeeded();
-  await expect(civic.locator("img:visible")).toHaveJSProperty("complete", true);
+  const preview = open.locator("img");
+  await expect.poll(() => preview.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(preview).toHaveCSS("object-fit", "cover");
+  expect(await preview.evaluate(img => img.clientWidth === img.parentElement!.clientWidth)).toBe(true);
   await civic.screenshot({ path: info.outputPath("civic.png") });
   await open.press("Enter");
   await expect(button(page, "Close")).toBeFocused();
+  const viewer = page.getByRole("dialog", { name: "Ismaili Civic Hub" });
+  const full = viewer.getByRole("img", { name: /Roots for Change/ });
+  await expect.poll(() => full.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(1200);
+  await viewer.screenshot({ path: info.outputPath("civic-full.png") });
   await button(page, "Zoom").click();
   await expect(button(page, "Zoom")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
