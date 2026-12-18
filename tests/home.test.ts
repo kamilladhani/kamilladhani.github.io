@@ -71,7 +71,9 @@ test("only playable cards render a demo, before their external actions", () => {
 
 test("project actions use both public Civic collections and direct game links", () => {
   expect(html()).toContain('href="https://the.ismaili/service/ismaili-civic/hub/public/events"');
-  expect(html()).toContain('href="https://flipslap.pages.dev/"');
+  expect(html()).toContain('href="https://flipslap.com/"');
+  expect(html()).toContain('href="https://playwhereland.com/"');
+  expect(html()).not.toContain("flipslap.pages.dev");
   expect(html()).not.toMatch(/civic\.the\.ismaili|workers\.dev/);
   expect(html().match(/aria-label="App Store for /g)).toHaveLength(3);
   expect(html().match(/aria-label="View full image of /g)).toHaveLength(3);

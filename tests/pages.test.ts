@@ -5,7 +5,7 @@ import { distHtmlFiles, readDist } from "./helpers";
 test("case study page exists with live link", () => {
   const html = readDist("projects/flipslap/index.html");
   expect(html).toContain("How it's built");
-  expect(html).toContain("https://flipslap.pages.dev/");
+  expect(html).toContain("https://flipslap.com/");
   expect(html).not.toContain("github.com/kamilladhani/ers-remix");
 });
 test("404 page exists", () => expect(existsSync("dist/404.html")).toBe(true));
