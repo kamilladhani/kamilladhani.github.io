@@ -126,7 +126,8 @@ test.describe("static fallback", () => {
   test("previews only offer working links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("button", { name: /Start a round|Practice|Capitals/ })).toHaveCount(0);
-    await expect(page.locator("#play-flipslap a[href='https://flipslap.pages.dev/']")).toBeVisible();
+    await expect(page.locator("#play-flipslap a[href='https://flipslap.com/']")).toBeVisible();
+    await expect(page.locator("#play-whereland a[href='https://playwhereland.com/']")).toBeVisible();
     await expect(page.getByRole("link", { name: "App Store for Whereland" })).toBeVisible();
   });
 });

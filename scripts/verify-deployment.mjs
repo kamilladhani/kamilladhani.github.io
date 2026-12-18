@@ -41,8 +41,8 @@ async function check(...args) {
   }
 }
 
-const home = ["brings people together.", "Explore initiatives", "Stories of service"];
-const article = ["Flipslap", "https://flipslap.pages.dev/", "Practice Flipslap"];
+const home = ["brings people together.", "Explore initiatives", "Stories of service", 'href="https://flipslap.com/"', 'href="https://playwhereland.com/"'];
+const article = ["Flipslap", "https://flipslap.com/", "Practice Flipslap"];
 await Promise.all([
   check(canonical, "/", 200, home),
   check("http://www.kamilladhani.com", "/", 200, home),
