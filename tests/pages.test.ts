@@ -31,14 +31,15 @@ test("each page has a title, description, viewport and appropriate indexing meta
 });
 
 test("no page links to a private project repo", () => {
-  const privateRepos = ["ers-remix", "country-guessing-game", "crewquest", "pickleball-tournament", "EventScheduler", "video-creater"];
+  const privateRepos = ["secret-santa", "ers-remix", "country-guessing-game", "crewquest", "pickleball-tournament", "EventScheduler", "video-creater"];
   for (const f of distHtmlFiles()) for (const r of privateRepos) expect(readFileSync(f, "utf8"), f).not.toContain(`github.com/kamilladhani/${r}`);
 });
 test("case study links the App Store", () => expect(readDist("projects/flipslap/index.html")).toContain("https://apps.apple.com/app/id6838099862"));
 
 test("Flipslap shows the current release and responsive architecture", () => {
   const html = readDist("projects/flipslap/index.html");
-  expect(html).toContain("Live on web &amp; iOS");
+  expect(html).toContain("Web · iOS · Android");
+  expect(html).toContain("https://play.google.com/store/apps/details?id=app.flipslap.android");
   expect(html).not.toContain("store preparation");
   expect(html).toContain('href="/#projects"');
   const diagram = html.match(/<figure\b[\s\S]*?<\/figure>/)?.[0];

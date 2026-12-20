@@ -1,0 +1,42 @@
+---
+import type { FeaturedProject } from "~/data/types";
+import Icon from "./Icon.astro";
+
+interface Props { project: FeaturedProject }
+const { appStore, googlePlay, title } = Astro.props.project;
+---
+{(appStore || googlePlay) && (
+  <span class="stores">
+    {appStore && (
+      <a class="btn" href={appStore} aria-label={`App Store for ${title}`}>
+        <Icon name="apple" size={15} />App Store
+      </a>
+    )}
+    {googlePlay && (
+      <a class="btn" href={googlePlay} aria-label={`Google Play for ${title}`}>
+        <Icon name="googlePlay" size={15} />Google Play
+      </a>
+    )}
+  </span>
+)}
+<style>
+  .stores { display: flex; gap: 8px; max-width: 100%; }
+  .stores .btn {
+    flex: 1 1 0;
+    min-width: 118px;
+    min-height: 44px;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    background: #1d2430;
+    border-color: #3b4557;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .stores .btn:hover { color: var(--accent); border-color: var(--accent); }
+  @media (max-width: 600px) {
+    .stores { flex-basis: 100%; }
+    .stores .btn { min-width: 0; }
+  }
+</style>

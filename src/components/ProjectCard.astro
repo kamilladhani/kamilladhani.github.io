@@ -2,7 +2,7 @@
 import Demo from "./Demo.astro";
 import ProjectPreview from "./ProjectPreview.astro";
 import type { FeaturedProject } from "~/data/types";
-import Icon from "./Icon.astro";
+import StoreLinks from "./StoreLinks.astro";
 
 interface Props { project: FeaturedProject }
 const { project: p } = Astro.props;
@@ -10,7 +10,6 @@ const playable = !("image" in p);
 const wide = playable || p.slug === "litara";
 const actions = [
   p.primary,
-  ...(p.appStore && p.appStore !== p.primary.href ? [{ label: "App Store", href: p.appStore }] : []),
   ...(p.secondary && !playable ? [p.secondary] : []),
 ];
 ---
@@ -35,17 +34,13 @@ const actions = [
       {p.stack.map((s) => <li>{s}</li>)}
     </ul>
     <div class="actions">
-      {actions.map((action) => {
-        const store = action.href.startsWith("https://apps.apple.com/");
-        const external = action.href.startsWith("https://");
-        return (
-          <a class="btn btn-link" href={action.href} aria-label={store ? `App Store for ${p.title}` : undefined}>
-            {store && <Icon name="apple" size={15} />}
-            {action.label}
-            {!store && <span aria-hidden="true">{external ? "↗" : "→"}</span>}
-          </a>
-        );
-      })}
+      {actions.map((action) => (
+        <a class="btn btn-link" href={action.href}>
+          {action.label}
+          <span aria-hidden="true">{action.href.startsWith("https://") ? "↗" : "→"}</span>
+        </a>
+      ))}
+      <StoreLinks project={p} />
     </div>
   </div>
 </article>
@@ -70,10 +65,10 @@ const actions = [
   .soon { color: var(--soon); }
   p { color: var(--soft); font-size: 15px; margin: 12px 0 0; text-wrap: pretty; }
   .demo { grid-area: preview; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .details { grid-area: details; padding: 12px var(--pad) calc(var(--pad) - 10px); }
+  .details { grid-area: details; padding: 12px var(--pad) var(--pad); }
   .stack { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
   .stack li + li::before { content: "·"; padding-inline: 6px; }
-  .actions { display: flex; flex-wrap: wrap; column-gap: 18px; margin-top: 8px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 8px; }
   .actions a { font-size: 14px; }
   .study { color: var(--accent); font-size: 14px; }
   .title:has(.study) .status { order: -1; flex-basis: 100%; margin-bottom: 5px; }

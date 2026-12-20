@@ -131,3 +131,37 @@ test.describe("static fallback", () => {
     await expect(page.getByRole("link", { name: "App Store for Whereland" })).toBeVisible();
   });
 });
+
+test("store links fit the cards and new previews open at full size", async ({ page }, info) => {
+  await page.goto("/");
+  const downloads = page.getByRole("link", { name: /^(App Store|Google Play) for / });
+  await expect(downloads).toHaveCount(9);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const link of await downloads.all()) {
+      await expect(link).toBeVisible();
+      expect(await link.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const card = el.closest("article")!.getBoundingClientRect();
+        return box.left >= card.left && box.right <= card.right && box.height >= 44
+          && el.scrollWidth <= el.clientWidth + 1;
+      })).toBe(true);
+    }
+    if (width === 768) continue;
+    for (const name of ["Santa Sealed", "Crewcapade", "Rallyday"]) {
+      const card = page.getByRole("article", { name });
+      const open = card.getByRole("link", { name: /View full image/ });
+      await open.scrollIntoViewIfNeeded();
+      await open.locator("img").evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())));
+      await card.screenshot({ path: info.outputPath(`${name.replace(" ", "-")}-${width}.png`) });
+      if (width === 390) {
+        await open.press("Enter");
+        const dialog = page.getByRole("dialog", { name });
+        await expect(dialog).toBeVisible();
+        await dialog.locator("img").evaluate(img => (img as HTMLImageElement).decode());
+        await page.keyboard.press("Escape");
+        await expect(open).toBeFocused();
+      }
+    }
+  }
+});
