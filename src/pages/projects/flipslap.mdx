@@ -1,20 +1,20 @@
 ---
 layout: ~/layouts/CaseStudy.astro
 title: "Flipslap — How it's built"
-description: "How Flipslap, a real-time multiplayer Egyptian Rat Slap game for web and iOS, keeps slaps fair: one deterministic rules engine and an authoritative game server."
+description: "How Flipslap, a real-time multiplayer Egyptian Rat Slap game for web, iOS and Android, keeps slaps fair: one deterministic rules engine and an authoritative game server."
 eyebrow: "How it's built"
-lede: "A real-time, multiplayer Egyptian Rat Slap card game for web and iOS. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
+lede: "A real-time, multiplayer Egyptian Rat Slap card game for web, iOS and Android. The fastest hand takes the pile, so the whole design is about making “fastest” fair."
 ---
 import Demo from "~/components/Demo.astro";
 import FlipslapArchitecture from "~/components/FlipslapArchitecture.astro";
-import Icon from "~/components/Icon.astro";
+import StoreLinks from "~/components/StoreLinks.astro";
 import { featured } from "~/data/projects";
 
 export const project = featured.find(p => p.slug === "flipslap");
 
 <div class="btn-row">
   <a class="btn btn-primary" href={project.primary.href}>Play Flipslap →</a>
-  <a class="btn" href={project.appStore}><Icon name="apple" />App Store</a>
+  <StoreLinks project={project} />
   <span class="release">{project.statusLabel}</span>
 </div>
 

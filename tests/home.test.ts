@@ -23,7 +23,7 @@ test("LinkedIn and GitHub buttons carry icons", () => {
 });
 test("featured titles in order", () => {
   const t = text();
-  const idx = ["Flipslap", "Whereland", "Litara", "Crewcapade", "Ismaili Civic Hub"].map((s) => t.indexOf(s));
+  const idx = ["Flipslap", "Whereland", "Litara", "Santa Sealed", "Crewcapade", "Rallyday", "Ismaili Civic Hub"].map((s) => t.indexOf(s));
   expect(idx.every((i) => i >= 0)).toBe(true);
   expect([...idx].sort((a, b) => a - b)).toEqual(idx);
 });
@@ -53,7 +53,7 @@ test("Projects is the first hero link and Experience stays in the navigation", (
 
 test("only playable cards render a demo, before their external actions", () => {
   const cards = html().match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
-  expect(cards).toHaveLength(5);
+  expect(cards).toHaveLength(7);
   const demos = cards.filter(card => card.includes('class="demo"'));
   expect(demos).toHaveLength(2);
   for (const [index, slug] of ["flipslap", "whereland"].entries()) {
@@ -75,8 +75,8 @@ test("project actions use both public Civic collections and direct game links", 
   expect(html()).toContain('href="https://playwhereland.com/"');
   expect(html()).not.toContain("flipslap.pages.dev");
   expect(html()).not.toMatch(/civic\.the\.ismaili|workers\.dev/);
-  expect(html().match(/aria-label="App Store for /g)).toHaveLength(3);
-  expect(html().match(/aria-label="View full image of /g)).toHaveLength(3);
+  expect(html().match(/aria-label="App Store for /g)).toHaveLength(4);
+  expect(html().match(/aria-label="View full image of /g)).toHaveLength(5);
 });
 
 test("the static page hides game controls until the loader is ready", () => {
@@ -85,4 +85,29 @@ test("the static page hides game controls until the loader is ready", () => {
   for (const mode of ["timed", "practice", "map", "capitals"]) {
     expect(html()).toContain(`data-mode="${mode}"`);
   }
+});
+
+test("each mobile project links to its own public listings", () => {
+  const page = html();
+  const listings = [
+    ["Flipslap", "app.flipslap.android", "6838099862"],
+    ["Whereland", "com.whereland.daily", "6840721476"],
+    ["Litara", "com.litara.books", "6788576490"],
+    ["Santa Sealed", "com.mistlemark.app", "6848317964"],
+    ["Crewcapade", "com.crewcapade.app", null],
+  ];
+  expect(page.match(/aria-label="Google Play for /g)).toHaveLength(5);
+  for (const [title, android, ios] of listings) {
+    const card = page.match(/<article\b[^>]*>[\s\S]*?<\/article>/g)?.find(item => item.includes(`>${title}</h3>`));
+    expect(card).toContain(`href="https://play.google.com/store/apps/details?id=${android}" aria-label="Google Play for ${title}"`);
+    if (ios) expect(card).toContain(`href="https://apps.apple.com/app/id${ios}" aria-label="App Store for ${title}"`);
+    else expect(card).not.toContain("apps.apple.com");
+  }
+});
+
+test("project links open the public experiences", () => {
+  expect(html()).toContain('href="https://mistlemark.pages.dev/"');
+  expect(html()).toContain('href="https://crewcapade.com/about"');
+  expect(html()).toContain('href="https://pickleball-tournament-preview.pages.dev/t/demo/courts"');
+  expect(html()).not.toContain("pickleball-tournament-naig.pages.dev");
 });
